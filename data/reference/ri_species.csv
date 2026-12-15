@@ -1,0 +1,127 @@
+common_name,scientific_name,alpha_code,family,order,foot_type,is_group,is_waterbird,aos_taxon_order,alt_names
+"Gull, unknown species",,,Laridae,,webbed,yes,yes,,
+"Tern, unknown species",,,Laridae,,webbed,yes,yes,,
+"Cormorant, unknown species",,,Phalacrocoracidae,,totipalmate,yes,yes,,
+"Duck, unknown species",,,Anatidae,,webbed,yes,yes,,
+"Scoter, unknown species",,,Anatidae,,webbed,yes,yes,,
+"Loon, unknown species",,,Gaviidae,,webbed,yes,yes,,
+"Grebe, unknown species",,,Podicipedidae,,lobed,yes,yes,,
+"Alcid, unknown species",,,Alcidae,,webbed,yes,yes,,
+"Shearwater, unknown species",,,Procellariidae,,webbed,yes,yes,,
+"Shorebird, unknown species",,,,,other,yes,yes,,
+"Heron or egret, unknown species",,,Ardeidae,,other,yes,yes,,
+"Raptor, unknown species",,,,,raptor,yes,no,,
+"Songbird, unknown species",,,,,perching,yes,no,,
+Snow Goose,Anser caerulescens,SNGO,Anatidae,Anseriformes,webbed,no,yes,12,
+Brant,Branta bernicla,BRAN,Anatidae,Anseriformes,webbed,no,yes,29,
+Canada Goose,Branta canadensis,CANG,Anatidae,Anseriformes,webbed,no,yes,38,
+Mute Swan,Cygnus olor,MUSW,Anatidae,Anseriformes,webbed,no,yes,43,swan
+Gadwall,Mareca strepera,GADW,Anatidae,Anseriformes,webbed,no,yes,62,
+American Wigeon,Mareca americana,AMWI,Anatidae,Anseriformes,webbed,no,yes,65,
+Mallard,Anas platyrhynchos,MALL,Anatidae,Anseriformes,webbed,no,yes,70,
+American Black Duck,Anas rubripes,ABDU,Anatidae,Anseriformes,webbed,no,yes,73,black duck
+Northern Pintail,Anas acuta,NOPI,Anatidae,Anseriformes,webbed,no,yes,76,
+Green-winged Teal,Anas crecca,GWTE,Anatidae,Anseriformes,webbed,no,yes,77,
+Canvasback,Aythya valisineria,CANV,Anatidae,Anseriformes,webbed,no,yes,80,
+Greater Scaup,Aythya marila,GRSC,Anatidae,Anseriformes,webbed,no,yes,85,bluebill
+Lesser Scaup,Aythya affinis,LESC,Anatidae,Anseriformes,webbed,no,yes,86,
+King Eider,Somateria spectabilis,KIEI,Anatidae,Anseriformes,webbed,no,yes,90,
+Common Eider,Somateria mollissima,COEI,Anatidae,Anseriformes,webbed,no,yes,91,eider
+Harlequin Duck,Histrionicus histrionicus,HADU,Anatidae,Anseriformes,webbed,no,yes,92,
+Surf Scoter,Melanitta perspicillata,SUSC,Anatidae,Anseriformes,webbed,no,yes,93,skunk-head
+White-winged Scoter,Melanitta deglandi,WWSC,Anatidae,Anseriformes,webbed,no,yes,95,
+Black Scoter,Melanitta americana,BLSC,Anatidae,Anseriformes,webbed,no,yes,98,
+Long-tailed Duck,Clangula hyemalis,LTDU,Anatidae,Anseriformes,webbed,no,yes,99,oldsquaw
+Bufflehead,Bucephala albeola,BUFF,Anatidae,Anseriformes,webbed,no,yes,100,
+Common Goldeneye,Bucephala clangula,COGO,Anatidae,Anseriformes,webbed,no,yes,101,whistler
+Hooded Merganser,Lophodytes cucullatus,HOME,Anatidae,Anseriformes,webbed,no,yes,104,
+Common Merganser,Mergus merganser,COME,Anatidae,Anseriformes,webbed,no,yes,105,
+Red-breasted Merganser,Mergus serrator,RBME,Anatidae,Anseriformes,webbed,no,yes,106,
+Ruddy Duck,Oxyura jamaicensis,RUDU,Anatidae,Anseriformes,webbed,no,yes,108,
+Pied-billed Grebe,Podilymbus podiceps,PBGR,Podicipedidae,Podicipediformes,lobed,no,yes,171,
+Horned Grebe,Podiceps auritus,HOGR,Podicipedidae,Podicipediformes,lobed,no,yes,173,
+Red-necked Grebe,Podiceps grisegena,RNGR,Podicipedidae,Podicipediformes,lobed,no,yes,174,
+Mourning Dove,Zenaida macroura,MODO,Columbidae,Columbiformes,perching,no,no,203,
+Rock Pigeon,Columba livia,ROPI,Columbidae,Columbiformes,perching,no,no,231,pigeon; rock dove
+Clapper Rail,Rallus crepitans,CLRA,Rallidae,Gruiformes,other,no,yes,469,
+American Coot,Fulica americana,AMCO,Rallidae,Gruiformes,lobed,no,yes,480,coot
+American Oystercatcher,Haematopus palliatus,AMOY,Haematopodidae,Charadriiformes,other,no,yes,501,oystercatcher
+Black-bellied Plover,Pluvialis squatarola,BBPL,Charadriidae,Charadriiformes,other,no,yes,503,
+Killdeer,Charadrius vociferus,KILL,Charadriidae,Charadriiformes,other,no,yes,509,
+Semipalmated Plover,Charadrius semipalmatus,SEPL,Charadriidae,Charadriiformes,semipalmated,no,yes,511,
+Piping Plover,Charadrius melodus,PIPL,Charadriidae,Charadriiformes,other,no,yes,512,
+Whimbrel,Numenius phaeopus,WHIM,Scolopacidae,Charadriiformes,other,no,yes,529,
+Ruddy Turnstone,Arenaria interpres,RUTU,Scolopacidae,Charadriiformes,other,no,yes,540,
+Red Knot,Calidris canutus,REKN,Scolopacidae,Charadriiformes,other,no,yes,543,
+Sanderling,Calidris alba,SAND,Scolopacidae,Charadriiformes,other,no,yes,555,
+Dunlin,Calidris alpina,DUNL,Scolopacidae,Charadriiformes,other,no,yes,556,
+Purple Sandpiper,Calidris maritima,PUSA,Scolopacidae,Charadriiformes,other,no,yes,558,
+Semipalmated Sandpiper,Calidris pusilla,SESA,Scolopacidae,Charadriiformes,semipalmated,no,yes,565,
+Short-billed Dowitcher,Limnodromus griseus,SBDO,Scolopacidae,Charadriiformes,other,no,yes,567,
+American Woodcock,Scolopax minor,AMWO,Scolopacidae,Charadriiformes,other,no,yes,572,woodcock
+Lesser Yellowlegs,Tringa flavipes,LEYE,Scolopacidae,Charadriiformes,other,no,yes,584,
+Willet,Tringa semipalmata,WILL,Scolopacidae,Charadriiformes,semipalmated,no,yes,585,
+Greater Yellowlegs,Tringa melanoleuca,GRYE,Scolopacidae,Charadriiformes,other,no,yes,588,
+Red-necked Phalarope,Phalaropus lobatus,RNPH,Scolopacidae,Charadriiformes,lobed,no,yes,593,
+Red Phalarope,Phalaropus fulicarius,REPH,Scolopacidae,Charadriiformes,lobed,no,yes,594,
+Pomarine Jaeger,Stercorarius pomarinus,POJA,Stercorariidae,Charadriiformes,webbed,no,yes,599,
+Parasitic Jaeger,Stercorarius parasiticus,PAJA,Stercorariidae,Charadriiformes,webbed,no,yes,600,
+Dovekie,Alle alle,DOVE,Alcidae,Charadriiformes,webbed,no,yes,602,
+Common Murre,Uria aalge,COMU,Alcidae,Charadriiformes,webbed,no,yes,603,murre
+Thick-billed Murre,Uria lomvia,TBMU,Alcidae,Charadriiformes,webbed,no,yes,604,
+Razorbill,Alca torda,RAZO,Alcidae,Charadriiformes,webbed,no,yes,605,
+Black Guillemot,Cepphus grylle,BLGU,Alcidae,Charadriiformes,webbed,no,yes,607,
+Atlantic Puffin,Fratercula arctica,ATPU,Alcidae,Charadriiformes,webbed,no,yes,623,puffin
+Least Tern,Sternula antillarum,LETE,Laridae,Charadriiformes,webbed,no,yes,636,
+Caspian Tern,Hydroprogne caspia,CATE,Laridae,Charadriiformes,webbed,no,yes,642,
+Roseate Tern,Sterna dougallii,ROST,Laridae,Charadriiformes,webbed,no,yes,647,
+Common Tern,Sterna hirundo,COTE,Laridae,Charadriiformes,webbed,no,yes,648,
+Forster's Tern,Sterna forsteri,FOTE,Laridae,Charadriiformes,webbed,no,yes,650,
+Royal Tern,Thalasseus maximus,ROYT,Laridae,Charadriiformes,webbed,no,yes,651,
+Black Skimmer,Rynchops niger,BLSK,Laridae,Charadriiformes,webbed,no,yes,656,skimmer
+Black-legged Kittiwake,Rissa tridactyla,BLKI,Laridae,Charadriiformes,webbed,no,yes,658,kittiwake
+Bonaparte's Gull,Chroicocephalus philadelphia,BOGU,Laridae,Charadriiformes,webbed,no,yes,662,
+Laughing Gull,Leucophaeus atricilla,LAGU,Laridae,Charadriiformes,webbed,no,yes,668,
+Ring-billed Gull,Larus delawarensis,RBGU,Laridae,Charadriiformes,webbed,no,yes,676,
+American Herring Gull,Larus smithsonianus,AHGU,Laridae,Charadriiformes,webbed,no,yes,683,Herring Gull
+Iceland Gull,Larus glaucoides,ICGU,Laridae,Charadriiformes,webbed,no,yes,685,
+Lesser Black-backed Gull,Larus fuscus,LBBG,Laridae,Charadriiformes,webbed,no,yes,689,
+Glaucous Gull,Larus hyperboreus,GLGU,Laridae,Charadriiformes,webbed,no,yes,692,
+Great Black-backed Gull,Larus marinus,GBBG,Laridae,Charadriiformes,webbed,no,yes,693,black-backed gull; saddleback
+Red-throated Loon,Gavia stellata,RTLO,Gaviidae,Gaviiformes,webbed,no,yes,700,
+Common Loon,Gavia immer,COLO,Gaviidae,Gaviiformes,webbed,no,yes,703,
+Wilson's Storm-Petrel,Oceanites oceanicus,WISP,Oceanitidae,Procellariiformes,webbed,no,yes,717,storm-petrel
+Leach's Storm-Petrel,Hydrobates leucorhous,LESP,Hydrobatidae,Procellariiformes,webbed,no,yes,724,
+Northern Fulmar,Fulmarus glacialis,NOFU,Procellariidae,Procellariiformes,webbed,no,yes,736,fulmar
+Cory's Shearwater,Calonectris borealis,CORS,Procellariidae,Procellariiformes,webbed,no,yes,764,
+Sooty Shearwater,Ardenna grisea,SOSH,Procellariidae,Procellariiformes,webbed,no,yes,769,
+Great Shearwater,Ardenna gravis,GRSH,Procellariidae,Procellariiformes,webbed,no,yes,770,
+Manx Shearwater,Puffinus puffinus,MASH,Procellariidae,Procellariiformes,webbed,no,yes,775,
+Northern Gannet,Morus bassanus,NOGA,Sulidae,Suliformes,totipalmate,no,yes,795,gannet
+Great Cormorant,Phalacrocorax carbo,GRCO,Phalacrocoracidae,Suliformes,totipalmate,no,yes,800,
+Double-crested Cormorant,Nannopterum auritum,DCCO,Phalacrocoracidae,Suliformes,totipalmate,no,yes,801,shag
+Brown Pelican,Pelecanus occidentalis,BRPE,Pelecanidae,Pelecaniformes,totipalmate,no,yes,812,pelican
+Little Blue Heron,Egretta caerulea,LBHE,Ardeidae,Pelecaniformes,other,no,yes,825,
+Snowy Egret,Egretta thula,SNEG,Ardeidae,Pelecaniformes,other,no,yes,829,
+Yellow-crowned Night Heron,Nyctanassa violacea,YCNH,Ardeidae,Pelecaniformes,other,no,yes,832,
+Black-crowned Night Heron,Nycticorax nycticorax,BCNH,Ardeidae,Pelecaniformes,other,no,yes,833,
+Great Egret,Ardea alba,GREG,Ardeidae,Pelecaniformes,other,no,yes,837,
+Great Blue Heron,Ardea herodias,GBHE,Ardeidae,Pelecaniformes,other,no,yes,842,
+Turkey Vulture,Cathartes aura,TUVU,Cathartidae,Cathartiformes,raptor,no,no,849,
+Osprey,Pandion haliaetus,OSPR,Pandionidae,Accipitriformes,raptor,no,no,851,fish hawk
+Cooper's Hawk,Astur cooperii,COHA,Accipitridae,Accipitriformes,raptor,no,no,871,
+Northern Harrier,Circus hudsonius,NOHA,Accipitridae,Accipitriformes,raptor,no,no,877,
+Bald Eagle,Haliaeetus leucocephalus,BAEA,Accipitridae,Accipitriformes,raptor,no,no,881,
+Red-tailed Hawk,Buteo jamaicensis,RTHA,Accipitridae,Accipitriformes,raptor,no,no,912,
+Snowy Owl,Bubo scandiacus,SNOW,Strigidae,Strigiformes,raptor,no,no,937,
+Belted Kingfisher,Megaceryle alcyon,BEKI,Alcedinidae,Coraciiformes,other,no,no,1004,
+Merlin,Falco columbarius,MERL,Falconidae,Falconiformes,raptor,no,no,1105,
+Peregrine Falcon,Falco peregrinus,PEFA,Falconidae,Falconiformes,raptor,no,no,1111,
+American Crow,Corvus brachyrhynchos,AMCR,Corvidae,Passeriformes,perching,no,no,1521,crow
+Fish Crow,Corvus ossifragus,FICR,Corvidae,Passeriformes,perching,no,no,1530,
+Horned Lark,Eremophila alpestris,HOLA,Alaudidae,Passeriformes,perching,no,no,1551,
+Tree Swallow,Tachycineta bicolor,TRES,Hirundinidae,Passeriformes,perching,no,no,1564,
+European Starling,Sturnus vulgaris,EUST,Sturnidae,Passeriformes,perching,no,no,1725,starling
+Snow Bunting,Plectrophenax nivalis,SNBU,Calcariidae,Passeriformes,perching,no,no,1940,
+Song Sparrow,Melospiza melodia,SOSP,Passerellidae,Passeriformes,perching,no,no,2030,
+Red-winged Blackbird,Agelaius phoeniceus,RWBL,Icteridae,Passeriformes,perching,no,no,2116,

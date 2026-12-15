@@ -158,6 +158,8 @@ select tests.throws($q$select public.provision_invited_user(gen_random_uuid(), a
   'volunteer cannot call provision_invited_user');
 select tests.ok((select count(*) from public.invitations) = 0, 'volunteer sees no invitations');
 select tests.ok((select count(*) from public.species) >= 3, 'volunteer reads species list');
+select tests.ok((select count(*) from public.beaches where ridoh_beach_id is not null) = 244, 'RI beach list loaded (244 RIDOH saltwater sites)');
+select tests.ok(exists(select 1 from public.species where alpha_code = 'AHGU' and 'Herring Gull' = any(alt_names)), 'species list loaded with aliases');
 select tests.throws($q$insert into public.species (common_name) values ('Fake bird')$q$, '42501', 'volunteer cannot add species');
 select tests.ok(jsonb_array_length(public.get_form_definition() -> 'survey') > 5, 'volunteer reads current survey form');
 select tests.ok(jsonb_array_length(public.get_form_definition() -> 'bird') > 10, 'volunteer reads current bird form');
