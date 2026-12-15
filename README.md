@@ -78,6 +78,16 @@ Deploys run from GitHub Actions ("Deploy to Supabase"), only after a merge to
    - `SUPABASE_DB_PASSWORD`: the database password set when the project was created.
 3. Follow `docs/hosted-setup.md` for the auth settings and the first admin.
 
+## Remaining work before the volunteer pilot
+
+- [ ] **Custom SMTP and email templates** (`docs/hosted-setup.md`, step 1.4).
+      Required: the default sender won't reach volunteers, and the default
+      sign-in email has a link instead of the 6-digit code the app asks for.
+- [ ] Wildcare approves the species list and beach list, then they're loaded.
+- [ ] COASST defines the "WF" measurement and "Motor" line, so they can be added in a new protocol version.
+- [ ] Plan: the Free plan has no backups and pauses after a week of inactivity; decide before the pilot.
+- [ ] Phase 2 phone app, Phase 3 staff dashboard (see the spec).
+
 ## Security
 
 See [SECURITY.md](SECURITY.md) and [docs/security-model.md](docs/security-model.md).

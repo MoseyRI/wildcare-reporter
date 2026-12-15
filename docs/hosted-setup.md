@@ -12,17 +12,30 @@ menu.
    - Leave "Allow anonymous sign-ins" **off**.
    - Under **Email**: keep it enabled, set **Email OTP expiration** to `600`
      seconds and **Email OTP length** to `6`. Click **Save**.
-2. **Authentication > Emails > Templates**
-   - **Magic link**: subject `Your Wildcare Reporter sign-in code`, body from
-     `supabase/templates/magic_link.html`.
-   - **Invite user**: subject `You're invited to Wildcare Reporter`, body from
-     `supabase/templates/invite.html`.
+2. **Email templates: leave the defaults for now.** Supabase only allows
+   custom templates once custom SMTP is set up (step 4). Until then:
+   - Sign-in emails contain a **link**, not a 6-digit code, because the
+     default "Magic link" template doesn't include the code.
+   - Phase 2 must not ship until step 4 is done, because the app's sign-in
+     screen asks for the code.
+   - Nothing in the database depends on the template, so Phase 1 works as is.
 3. **Authentication > Multi-Factor**: make sure **TOTP (App Authenticator)**
    is enabled. Staff need it; the database only grants staff access to
    sessions that used it.
-4. **Before the volunteer pilot**: set up custom SMTP under
-   **Authentication > Emails > SMTP Settings**. The built-in sender only
-   delivers to members of the Supabase organization and a few emails per hour.
+4. **Before the volunteer pilot (required): custom SMTP, then templates.**
+   The built-in sender only delivers to members of the Supabase organization,
+   at a few emails per hour, so invited volunteers would never get their emails.
+   1. Pick an email provider (for example Resend, Postmark or Amazon SES) and
+      verify a Wildcare sending domain with it (SPF and DKIM records).
+   2. **Authentication > Emails > SMTP Settings**: turn on custom SMTP and
+      enter the provider's host, port, username and password, plus a sender
+      such as `reporter@<wildcare domain>`.
+   3. **Authentication > Emails > Templates**:
+      - **Magic link**: subject `Your Wildcare Reporter sign-in code`, body
+        from `supabase/templates/magic_link.html` (shows `{{ .Token }}`).
+      - **Invite user**: subject `You're invited to Wildcare Reporter`, body
+        from `supabase/templates/invite.html`.
+   4. Send yourself a test sign-in and check that the 6-digit code arrives.
 
 ## 2. Data API
 
