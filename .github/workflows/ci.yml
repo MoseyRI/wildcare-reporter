@@ -1,0 +1,83 @@
+# Runs on every pull request and push to main. No secrets are used here.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  db-rehearsal:
+    name: Migrations + access tests (plain Postgres, auto-grants ${{ matrix.auto_grants }})
+    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        auto_grants: ["1", "0"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Rehearse migrations and run tests
+        env:
+          AUTO_GRANTS: ${{ matrix.auto_grants }}
+        run: ./scripts/rehearse-db.sh
+
+  supabase-stack:
+    name: Migrations + access tests (real local Supabase)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0
+        with:
+          version: 3.6.0
+      - name: Start local Supabase (applies migrations and seed)
+        run: supabase start
+      - name: Run access tests
+        run: |
+          for t in supabase/tests/*.sql; do
+            psql -X -q -t -o /dev/null -v ON_ERROR_STOP=1 \
+              "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -f "$t"
+          done
+      - name: Database lint
+        run: supabase db lint --level warning --fail-on error
+      - name: Stop
+        if: always()
+        run: supabase stop --no-backup
+
+  edge-functions:
+    name: Edge Functions (type check + lint)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5
+        with:
+          deno-version: v2.x
+      - run: deno lint supabase/functions
+      - run: |
+          for f in supabase/functions/*/index.ts; do
+            (cd "$(dirname "$f")" && deno check index.ts)
+          done
+
+  secret-scan:
+    name: Secret scan (gitleaks)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: gitleaks
+        run: |
+          docker run --rm -v "$PWD:/repo:ro" ghcr.io/gitleaks/gitleaks:v8.30.1 \
+            git /repo --redact --no-banner --exit-code 1
