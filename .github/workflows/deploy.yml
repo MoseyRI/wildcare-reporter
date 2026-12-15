@@ -15,6 +15,7 @@ on:
     paths:
       - "supabase/migrations/**"
       - "supabase/functions/**"
+      - ".github/workflows/deploy.yml"
   workflow_dispatch:
 
 permissions:
@@ -42,9 +43,31 @@ jobs:
           version: 3.6.0
       - name: Link project
         run: supabase link --project-ref "$SUPABASE_PROJECT_REF"
+      # GitHub runners are IPv4-only and the project's direct database host is
+      # IPv6-only, so connect through the Supavisor session pooler (IPv4,
+      # port 5432). Its host is read from the Management API, not hard-coded.
+      - name: Build IPv4 pooler connection string
+        run: |
+          set -euo pipefail
+          pooler_json="$(curl -fsS \
+            -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
+            "https://api.supabase.com/v1/projects/$SUPABASE_PROJECT_REF/config/database/pooler")"
+          host="$(jq -r '([.[] | select(.database_type == "PRIMARY")] + .)[0].db_host // empty' <<<"$pooler_json")"
+          user="$(jq -r '([.[] | select(.database_type == "PRIMARY")] + .)[0].db_user // empty' <<<"$pooler_json")"
+          if [ -z "$host" ] || [ -z "$user" ]; then
+            echo "::error::Could not read the pooler host from the Supabase Management API."
+            echo "Fields returned: $(jq -c '[.[0] | keys[]]' <<<"$pooler_json" 2>/dev/null || echo unparseable)"
+            exit 1
+          fi
+          password="$(jq -rn --arg p "$SUPABASE_DB_PASSWORD" '$p | @uri')"
+          db_url="postgresql://${user}:${password}@${host}:5432/postgres"
+          echo "::add-mask::$password"
+          echo "::add-mask::$db_url"
+          echo "SUPABASE_DB_URL=$db_url" >> "$GITHUB_ENV"
+          echo "Using session pooler host: $host"
       - name: Show pending migrations
-        run: supabase db push --remote --password "$SUPABASE_DB_PASSWORD" --dry-run
+        run: supabase db push --remote="$SUPABASE_DB_URL" --dry-run
       - name: Apply migrations
-        run: supabase db push --remote --password "$SUPABASE_DB_PASSWORD"
+        run: supabase db push --remote="$SUPABASE_DB_URL"
       - name: Deploy Edge Functions
         run: supabase functions deploy --use-api
