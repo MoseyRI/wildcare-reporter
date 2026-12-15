@@ -19,7 +19,8 @@ versioned form definitions. The phone app (Phase 2) and staff dashboard
 | `supabase/functions/invite-user/` | Edge Function an admin calls to invite someone |
 | `supabase/templates/` | Sign-in code and invite email templates |
 | `supabase/config.jsonc` | Local Supabase settings (sign-up off, 10-minute codes, TOTP on) |
-| `supabase/seed.sql` | Local-only test beaches and a starter species list |
+| `supabase/seed.sql` | Local-only test beaches |
+| `data/reference/` | Generated RI beach and species lists (CSV), their sources, and the script that builds them |
 | `scripts/rehearse-db.sh` | Runs every migration and test on a throwaway Postgres |
 | `docs/security-model.md` | Who can do what, and how it is enforced |
 | `docs/hosted-setup.md` | One-time dashboard settings for the hosted project |
@@ -83,9 +84,9 @@ Deploys run from GitHub Actions ("Deploy to Supabase"), only after a merge to
 - [ ] **Custom SMTP and email templates** (`docs/hosted-setup.md`, step 1.4).
       Required: the default sender won't reach volunteers, and the default
       sign-in email has a link instead of the 6-digit code the app asks for.
-- [ ] Wildcare approves the species list and beach list, then they're loaded.
+- [ ] Wildcare reviews the generated beach and species lists (`data/reference/`):
+      confirm public/private for each beach, add refuges, and add or remove species.
 - [ ] COASST defines the "WF" measurement and "Motor" line, so they can be added in a new protocol version.
-- [ ] Plan: the Free plan has no backups and pauses after a week of inactivity; decide before the pilot.
 - [ ] Phase 2 phone app, Phase 3 staff dashboard (see the spec).
 
 ## Security
