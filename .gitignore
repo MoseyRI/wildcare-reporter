@@ -1,0 +1,18 @@
+# Secrets: never commit
+.env
+.env.*
+!.env.example
+supabase/functions/.env
+supabase/.env
+*.pem
+*.key
+signing_keys.json
+
+# Supabase local state
+supabase/.temp/
+supabase/.branches/
+
+# Tooling
+node_modules/
+.DS_Store
+deno.lock
