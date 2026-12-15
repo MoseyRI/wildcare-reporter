@@ -7,6 +7,9 @@
 #   SUPABASE_ACCESS_TOKEN  personal access token from supabase.com/dashboard/account/tokens
 #   SUPABASE_PROJECT_REF   the 20-letter project ref of wildcare-reporter
 #   SUPABASE_DB_PASSWORD   the database password chosen when the project was created
+# The access token needs only: Project settings (read), Migrations (read and
+# write) and Edge Functions (read and write). The database connection uses the
+# password, not the token.
 name: Deploy to Supabase
 
 on:
@@ -45,26 +48,36 @@ jobs:
         run: supabase link --project-ref "$SUPABASE_PROJECT_REF"
       # GitHub runners are IPv4-only and the project's direct database host is
       # IPv6-only, so connect through the Supavisor session pooler (IPv4,
-      # port 5432). Its host is read from the Management API, not hard-coded.
-      - name: Build IPv4 pooler connection string
+      # port 5432). Supabase runs a few pooler clusters per region and the
+      # project lives on one of them; we try each with a real login and keep
+      # the one that accepts it. No Management API permission is needed.
+      - name: Find the IPv4 session pooler
+        env:
+          SUPABASE_REGION: us-east-1
         run: |
           set -euo pipefail
-          pooler_json="$(curl -fsS \
-            -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
-            "https://api.supabase.com/v1/projects/$SUPABASE_PROJECT_REF/config/database/pooler")"
-          host="$(jq -r '([.[] | select(.database_type == "PRIMARY")] + .)[0].db_host // empty' <<<"$pooler_json")"
-          user="$(jq -r '([.[] | select(.database_type == "PRIMARY")] + .)[0].db_user // empty' <<<"$pooler_json")"
-          if [ -z "$host" ] || [ -z "$user" ]; then
-            echo "::error::Could not read the pooler host from the Supabase Management API."
-            echo "Fields returned: $(jq -c '[.[0] | keys[]]' <<<"$pooler_json" 2>/dev/null || echo unparseable)"
-            exit 1
-          fi
           password="$(jq -rn --arg p "$SUPABASE_DB_PASSWORD" '$p | @uri')"
-          db_url="postgresql://${user}:${password}@${host}:5432/postgres"
           echo "::add-mask::$password"
-          echo "::add-mask::$db_url"
-          echo "SUPABASE_DB_URL=$db_url" >> "$GITHUB_ENV"
-          echo "Using session pooler host: $host"
+          user="postgres.${SUPABASE_PROJECT_REF}"
+          for cluster in aws-0 aws-1 aws-2; do
+            host="${cluster}-${SUPABASE_REGION}.pooler.supabase.com"
+            db_url="postgresql://${user}:${password}@${host}:5432/postgres?sslmode=require&connect_timeout=10"
+            echo "::add-mask::$db_url"
+            if out="$(psql "$db_url" -X -tAc 'select 1' 2>&1)"; then
+              echo "SUPABASE_DB_URL=$db_url" >> "$GITHUB_ENV"
+              echo "Connected through $host"
+              exit 0
+            fi
+            # Never print the URL; show only the server's reason.
+            reason="$(grep -oE 'FATAL: .*|could not translate host name|timeout expired' <<<"$out" | head -1 || true)"
+            echo "$host: ${reason:-no connection}"
+            if grep -q 'password authentication failed' <<<"$out"; then
+              echo "::error::The pooler rejected the database password. Check the SUPABASE_DB_PASSWORD secret."
+              exit 1
+            fi
+          done
+          echo "::error::No session pooler in $SUPABASE_REGION accepted the login."
+          exit 1
       - name: Show pending migrations
         run: supabase db push --remote="$SUPABASE_DB_URL" --dry-run
       - name: Apply migrations
