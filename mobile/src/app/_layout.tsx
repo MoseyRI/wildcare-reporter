@@ -3,7 +3,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 import { Text } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { Banner, Screen } from '../components/ui';
+import { Banner, Screen, colors } from '../components/ui';
 import { AuthProvider } from '../lib/auth';
 import { IS_CONFIGURED } from '../lib/config';
 import { getDb } from '../lib/db';
@@ -38,7 +38,16 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <AuthProvider>
         <StatusBar style="dark" />
-        <Stack screenOptions={{ headerTitleStyle: { fontWeight: '700' }, headerBackTitle: 'Back' }}>
+        <Stack
+          screenOptions={{
+            headerTitleStyle: { fontWeight: '700' },
+            headerBackTitle: 'Back',
+            // iOS 26 makes the header see-through by default, which hid the top
+            // of every screen (the greeting and "Start a survey" on Home).
+            headerTransparent: false,
+            headerStyle: { backgroundColor: colors.bg },
+          }}
+        >
           <Stack.Screen name="index" options={{ title: 'Wildcare Reporter' }} />
           <Stack.Screen name="sign-in" options={{ title: 'Sign in', headerBackVisible: false }} />
           <Stack.Screen name="survey/new" options={{ title: 'New survey' }} />
