@@ -3,6 +3,7 @@
 // the app comes online.
 import { parseAdoptions, type AdoptedBeach } from './coverage';
 import { getDb, getKv, setKv } from './db';
+import { parseServerSurveys, type ServerSurvey } from './history';
 import { notifyLocalChange } from './events';
 import { supabase } from './supabase';
 
@@ -96,6 +97,7 @@ export async function refreshReferenceData(userId: string): Promise<void> {
   // Adopted beaches and due dates. Not fatal: an older server, or a hiccup,
   // keeps the last cached list rather than blocking sign-in.
   await refreshAdoptions().catch(() => undefined);
+  await refreshMySurveys(userId).catch(() => undefined);
   await setKv('reference_refreshed_at', new Date().toISOString());
   notifyLocalChange();
 }
@@ -106,6 +108,31 @@ export async function refreshAdoptions(): Promise<void> {
   if (adoptions.error) throw new Error(adoptions.error.message);
   await setKv('adoptions', JSON.stringify(parseAdoptions(adoptions.data)));
   notifyLocalChange();
+}
+
+/**
+ * Downloads the volunteer's own uploaded surveys (summary only) so "Your
+ * surveys" survives signing out or a new phone. RLS returns only their own.
+ */
+export async function refreshMySurveys(userId: string): Promise<void> {
+  const { data, error } = await supabase
+    .from('surveys')
+    .select('id, beach_id, survey_date, started_at, reported_bird_count, survey_kind, review_status')
+    .eq('reporter_id', userId)
+    .order('started_at', { ascending: false })
+    .limit(200);
+  if (error) throw new Error(error.message);
+  // Cached as received and checked again by parseServerSurveys() on every read.
+  await setKv('my_server_surveys', JSON.stringify(Array.isArray(data) ? data : []));
+}
+
+export async function getCachedServerSurveys(): Promise<ServerSurvey[]> {
+  const v = await getKv('my_server_surveys');
+  try {
+    return v ? parseServerSurveys(JSON.parse(v)) : [];
+  } catch {
+    return [];
+  }
 }
 
 export async function getCachedProfile(): Promise<CachedProfile | null> {

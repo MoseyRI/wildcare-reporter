@@ -4,8 +4,10 @@ import { Alert, Pressable, Text, View } from 'react-native';
 import { Banner, Button, Card, Screen, colors, styles } from '../components/ui';
 import { useAuth } from '../lib/auth';
 import { formatDate, formatTime } from '../lib/dates';
+import { mergeHistory, reviewLabel, type ServerSurvey } from '../lib/history';
 import { useLocalQuery } from '../lib/hooks';
 import { loadMyBeaches } from '../lib/myBeaches';
+import { getCachedServerSurveys } from '../lib/refData';
 import { getBeach, listSurveys, outboxCounts } from '../lib/repo';
 import { syncNow } from '../lib/sync';
 import type { LocalSurvey, OutboxStatus } from '../lib/types';
@@ -27,6 +29,11 @@ export default function Home() {
   const { data: surveys = [] } = useLocalQuery(async () => {
     const list = await listSurveys();
     return Promise.all(list.map(async (s) => ({ s, beach: (await getBeach(s.beach_id))?.name ?? 'Beach not picked' })));
+  });
+  // Uploaded surveys kept on the server, so the history survives signing out or a new phone.
+  const { data: sent = [] } = useLocalQuery(async () => {
+    const list = await getCachedServerSurveys();
+    return Promise.all(list.map(async (r) => ({ r, beach: (await getBeach(r.beach_id))?.name ?? 'Beach' })));
   });
 
   if (!ready) return null;
@@ -59,6 +66,11 @@ export default function Home() {
 
   const inProgress = surveys.filter(({ s }) => s.status === 'draft');
   const rest = surveys.filter(({ s }) => s.status !== 'draft');
+  const beachOf = new Map([...surveys.map(({ s, beach }) => [s.id, beach] as const), ...sent.map(({ r, beach }) => [r.id, beach] as const)]);
+  const history = mergeHistory(
+    rest.map(({ s }) => s),
+    sent.map(({ r }) => r),
+  );
 
   return (
     <Screen>
@@ -118,8 +130,16 @@ export default function Home() {
       ) : null}
 
       <Card title="Your surveys">
-        {rest.length ? rest.map(({ s, beach }) => <SurveyRow key={s.id} s={s} beach={beach} />) : (
-          <Text style={styles.muted}>Surveys you submit from this phone appear here.</Text>
+        {history.length ? (
+          history.map((h) =>
+            h.kind === 'local' ? (
+              <SurveyRow key={h.local.id} s={h.local} beach={beachOf.get(h.local.id) ?? 'Beach'} />
+            ) : (
+              <SentRow key={h.server.id} r={h.server} beach={beachOf.get(h.server.id) ?? 'Beach'} />
+            ),
+          )
+        ) : (
+          <Text style={styles.muted}>Surveys you submit appear here.</Text>
         )}
       </Card>
 
@@ -128,6 +148,22 @@ export default function Home() {
         <Button title="Sign out" kind="danger" onPress={confirmSignOut} />
       </View>
     </Screen>
+  );
+}
+
+// An uploaded survey that isn't stored on this phone (for example after
+// signing out). Its details stay with Wildcare, so the row isn't tappable.
+function SentRow({ r, beach }: { r: ServerSurvey; beach: string }) {
+  return (
+    <View style={{ paddingVertical: 10, borderTopWidth: 1, borderColor: colors.line }} accessible>
+      <Text style={styles.body}>
+        {beach} · {formatDate(r.survey_date)} {formatTime(r.started_at)}
+      </Text>
+      <Text style={styles.muted}>
+        {reviewLabel(r.review_status)} · {r.bird_count} bird{r.bird_count === 1 ? '' : 's'}
+        {r.survey_kind === 'incidental' ? ' · incidental' : ''}
+      </Text>
+    </View>
   );
 }
 
