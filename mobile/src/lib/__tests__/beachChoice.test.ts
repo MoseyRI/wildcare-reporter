@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { needsWalkers, orderForChoosing, parseWalkerCounts, walkerLabel } from '../beachChoice';
+import {
+  compassDirection,
+  isUnnamed,
+  nearbyLandmark,
+  needsWalkers,
+  orderForChoosing,
+  parseWalkerCounts,
+  pinKind,
+  walkerLabel,
+} from '../beachChoice';
 
 describe('walkerLabel', () => {
   it('describes how many walkers a beach has', () => {
@@ -47,5 +56,39 @@ describe('orderForChoosing', () => {
       { beach: 'a', walkers: 0, distance: NaN },
     ];
     expect(orderForChoosing(items).map((x) => x.beach)).toEqual(['b', 'a']);
+  });
+});
+
+describe('unnamed beaches', () => {
+  const town = { name: 'North Kingstown Town Beach', center_lat: 41.57, center_lng: -71.44 };
+  // About 800 m due south of the town beach.
+  const unnamed = { name: 'North Kingstown Unnamed #5', center_lat: 41.5628, center_lng: -71.44 };
+  const otherUnnamed = { name: 'North Kingstown Unnamed #4', center_lat: 41.5629, center_lng: -71.4401 };
+
+  it('spots the state list’s unnamed shorelines', () => {
+    expect(isUnnamed(unnamed.name)).toBe(true);
+    expect(isUnnamed(town.name)).toBe(false);
+    expect(isUnnamed('Unnamed Cove Beach')).toBe(false);
+  });
+  it('describes an unnamed beach from the nearest named one, never another unnamed one', () => {
+    expect(nearbyLandmark(unnamed, [town, unnamed, otherUnnamed])).toBe('About 800 m south of North Kingstown Town Beach');
+  });
+  it('says nothing for named beaches or when nothing named is near', () => {
+    expect(nearbyLandmark(town, [town, unnamed])).toBeNull();
+    const far = { name: 'Far Beach', center_lat: 41.9, center_lng: -71.44 };
+    expect(nearbyLandmark(unnamed, [far, unnamed])).toBeNull();
+  });
+  it('gives compass directions', () => {
+    expect(compassDirection(town, { name: 'x', center_lat: 41.57, center_lng: -71.43 })).toBe('east');
+    expect(compassDirection(town, { name: 'x', center_lat: 41.58, center_lng: -71.45 })).toBe('northwest');
+  });
+});
+
+describe('pinKind', () => {
+  it('colours pins by need, yours first', () => {
+    expect(pinKind(0, false)).toBe('none');
+    expect(pinKind(1, false)).toBe('one');
+    expect(pinKind(3, false)).toBe('covered');
+    expect(pinKind(0, true)).toBe('mine');
   });
 });

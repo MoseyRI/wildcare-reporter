@@ -4,9 +4,10 @@ import * as Location from 'expo-location';
 import { Redirect } from 'expo-router';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Alert, Pressable, Text, View } from 'react-native';
+import { BeachMap } from '../components/BeachMap';
 import { Banner, Button, Card, Chip, Input, Row, Screen, colors, styles } from '../components/ui';
 import { useAuth } from '../lib/auth';
-import { MAX_SELF_ADOPTIONS, needsWalkers, orderForChoosing, walkerLabel } from '../lib/beachChoice';
+import { MAX_SELF_ADOPTIONS, nearbyLandmark, needsWalkers, orderForChoosing, walkerLabel } from '../lib/beachChoice';
 import { adoptBeach, fetchWalkerCounts, leaveBeach } from '../lib/beachChoiceClient';
 import { formatDistance, nearestBeaches } from '../lib/geo';
 import { useLocalQuery } from '../lib/hooks';
@@ -27,6 +28,7 @@ export default function ChooseBeaches() {
   const [q, setQ] = useState('');
   const [onlyNeeding, setOnlyNeeding] = useState(true);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [view, setView] = useState<'list' | 'map'>('list');
 
   const loadCounts = useCallback(async () => {
     setLoadError(null);
@@ -59,7 +61,7 @@ export default function ChooseBeaches() {
       : beaches.map((beach) => ({ beach, distance: NaN }));
     const items = withDist
       .filter(({ beach }) => !mineIds.has(beach.id))
-      .filter(({ beach }) => !needle || `${beach.name} ${beach.town ?? ''}`.toLowerCase().includes(needle))
+      .filter(({ beach }) => !needle || `${beach.name} ${beach.town ?? ''} ${nearbyLandmark(beach, beaches) ?? ''}`.toLowerCase().includes(needle))
       .map(({ beach, distance }) => ({ beach, distance, walkers: counts?.get(beach.id) ?? 0 }))
       .filter((x) => !onlyNeeding || needle || needsWalkers(x.walkers));
     return orderForChoosing(items);
@@ -76,7 +78,7 @@ export default function ChooseBeaches() {
     }
     Alert.alert(
       `Walk ${beach.name}?`,
-      `You'll be asked to walk it about once a month. ${walkers ? `You'll share it with ${walkers} other volunteer${walkers === 1 ? '' : 's'}.` : 'You would be its first walker.'}`,
+      `${nearbyLandmark(beach, beaches) ? `${nearbyLandmark(beach, beaches)}. ` : ''}You'll be asked to walk it about once a month. ${walkers ? `You'll share it with ${walkers} other volunteer${walkers === 1 ? '' : 's'}.` : 'You would be its first walker.'}`,
       [
         { text: 'Cancel', style: 'cancel' },
         {
@@ -123,6 +125,11 @@ export default function ChooseBeaches() {
   };
 
   const shown = list.slice(0, SHOW_AT_ONCE);
+  // The map shows what the filters allow, plus your own beaches in blue.
+  const mapItems = [
+    ...myBeaches.map(({ beach, adopters }) => ({ beach, walkers: adopters, mine: true })),
+    ...list.map(({ beach, walkers }) => ({ beach, walkers, mine: false })),
+  ];
 
   return (
     <Screen>
@@ -158,11 +165,24 @@ export default function ChooseBeaches() {
           <Chip label="Needs walkers" selected={onlyNeeding} onPress={() => setOnlyNeeding(true)} />
           <Chip label="All beaches" selected={!onlyNeeding} onPress={() => setOnlyNeeding(false)} />
         </Row>
-        <Text style={styles.muted}>
-          {counts ? 'Beaches that need walkers come first' : 'Loading how many walkers each beach has…'}
-          {pos ? ', then nearest.' : '.'}
-        </Text>
-        {shown.map(({ beach, walkers, distance }) => (
+        <Row>
+          <Chip label="List" selected={view === 'list'} onPress={() => setView('list')} />
+          <Chip label="Map" selected={view === 'map'} onPress={() => setView('map')} />
+        </Row>
+        {view === 'map' ? (
+          counts ? (
+            <BeachMap items={mapItems} allBeaches={beaches} position={pos} busy={busyId !== null} onChoose={choose} />
+          ) : (
+            <Text style={styles.muted}>Loading how many walkers each beach has…</Text>
+          )
+        ) : null}
+        {view === 'list' ? (
+          <Text style={styles.muted}>
+            {counts ? 'Beaches that need walkers come first' : 'Loading how many walkers each beach has…'}
+            {pos ? ', then nearest.' : '.'}
+          </Text>
+        ) : null}
+        {view === 'list' && shown.map(({ beach, walkers, distance }) => (
           <Pressable
             key={beach.id}
             accessibilityRole="button"
@@ -176,6 +196,7 @@ export default function ChooseBeaches() {
             ]}
           >
             <Text style={styles.body}>{beach.name}</Text>
+            {nearbyLandmark(beach, beaches) ? <Text style={styles.muted}>{nearbyLandmark(beach, beaches)}</Text> : null}
             <Text style={{ color: needsWalkers(walkers) ? colors.warnInk : colors.muted, fontWeight: needsWalkers(walkers) ? '700' : '400' }}>
               {walkerLabel(walkers)}
             </Text>
@@ -186,7 +207,7 @@ export default function ChooseBeaches() {
             </Text>
           </Pressable>
         ))}
-        {list.length > shown.length ? (
+        {view === 'list' && list.length > shown.length ? (
           <Text style={styles.muted}>Showing {shown.length} of {list.length}. Search to find others.</Text>
         ) : null}
         {!list.length && counts ? <Text style={styles.muted}>No beaches match.</Text> : null}
