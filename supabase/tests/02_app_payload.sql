@@ -57,8 +57,10 @@ from jsonb_array_elements((:'payload')::jsonb -> 'birds') b, jsonb_array_element
 select tests.ok(public.submit_survey((:'payload')::jsonb) ->> 'status' = 'created', 'app payload is accepted');
 select tests.ok(public.submit_survey((:'payload')::jsonb) ->> 'status' = 'duplicate', 'app retry is a no-op');
 select tests.ok((select count(*) from public.birds where survey_id = '20000000-0000-4000-8000-000000000001') = 3, 'all 3 birds stored');
-select tests.ok((select count(*) from public.bird_photos) = 7, 'all 7 photos linked');
+select tests.ok((select count(*) from public.bird_photos) = 6, 'all 6 photos linked');
 select tests.ok((select lat <> gps_lat from public.birds where bird_number = 2), 'moved pin kept alongside original GPS fix');
 select tests.ok((select photo_only from public.birds where bird_number = 3), 'photo-only record accepted');
+select tests.ok((select photo_exception from public.birds where bird_number = 3) = 'Too decomposed to turn over', 'bird with 1 photo and a reason accepted');
+select tests.ok((select photo_exception is null from public.birds where bird_number = 1), 'normal bird has no photo exception');
 
 rollback;

@@ -36,6 +36,7 @@
       "species_id": "00000000-0000-4000-c000-000000000001",
       "species_confident": true,
       "photo_only": false,
+      "photo_exception": null,
       "data": {
         "where_found": "wrack",
         "body_intact": true
@@ -68,6 +69,7 @@
       "species_id": "00000000-0000-4000-c000-000000000001",
       "species_confident": false,
       "photo_only": false,
+      "photo_exception": null,
       "data": {
         "where_found": "high",
         "body_intact": false,
@@ -115,17 +117,13 @@
       "species_id": "00000000-0000-4000-c000-000000000001",
       "species_confident": true,
       "photo_only": true,
+      "photo_exception": "Too decomposed to turn over",
       "data": {},
       "photos": [
         {
           "id": "40000000-0000-4000-8000-000000000031",
-          "view": "ventral",
-          "storage_path": "00000000-0000-4000-a000-000000000001/30000000-0000-4000-8000-000000000003/40000000-0000-4000-8000-000000000031.jpg"
-        },
-        {
-          "id": "40000000-0000-4000-8000-000000000032",
           "view": "dorsal",
-          "storage_path": "00000000-0000-4000-a000-000000000001/30000000-0000-4000-8000-000000000003/40000000-0000-4000-8000-000000000032.jpg"
+          "storage_path": "00000000-0000-4000-a000-000000000001/30000000-0000-4000-8000-000000000003/40000000-0000-4000-8000-000000000031.jpg"
         }
       ]
     }

@@ -50,6 +50,7 @@ const bird = (n: number, over: Partial<LocalBird> = {}): LocalBird => ({
   species_id: SPECIES,
   species_confident: true,
   photo_only: false,
+  photo_exception: null,
   data: { where_found: 'wrack', body_intact: true },
   created_at: '2026-12-01T14:20:00.000Z',
   ...over,
@@ -75,12 +76,12 @@ const birds = [
     species_confident: false,
     data: { where_found: 'high', body_intact: false, body_head: true, body_breast: true, feet_count: 1, wing_right: true, wing_left: false, tarsus_mm: 62.5, entangled: true, entanglement_type: ['line'] },
   }),
-  bird(3, { photo_only: true, data: {} }),
+  bird(3, { photo_only: true, photo_exception: 'Too decomposed to turn over', data: {} }),
 ];
 const photosByBird = new Map<string, LocalPhoto[]>([
   [birdId(1), [photo(1, 1, 'dorsal'), photo(1, 2, 'ventral')]],
   [birdId(2), [photo(2, 1, 'dorsal'), photo(2, 2, 'ventral'), photo(2, 3, 'closeup')]],
-  [birdId(3), [photo(3, 1, 'ventral'), photo(3, 2, 'dorsal')]],
+  [birdId(3), [photo(3, 1, 'dorsal')]],
 ]);
 
 describe('surveyProblems', () => {
@@ -92,7 +93,7 @@ describe('surveyProblems', () => {
   });
   it('requires beach, end time and survey fields', () => {
     const p = surveyProblems({ ...survey, beach_id: null, ended_at: null, data: {} }, [], new Map(), surveyFields, birdFields);
-    expect(p.map((x) => x.message).join(' ')).toMatch(/beach.*End survey.*Required.*Required/s);
+    expect(p.map((x) => x.message).join(' ')).toMatch(/beach.*Done walking.*Required.*Required/s);
   });
 });
 
@@ -107,6 +108,10 @@ describe('birdProblems', () => {
   });
   it('rejects malformed tag numbers', () => {
     expect(birdProblems(bird(1, { tag_number: 'RI 42!' }), photosByBird.get(birdId(1))!, birdFields).join()).toMatch(/Tag number/);
+  });
+  it('accepts 1 photo when the volunteer says why both views were impossible', () => {
+    expect(birdProblems(bird(1, { photo_exception: 'Too decomposed' }), [photo(1, 1, 'closeup')], birdFields)).toEqual([]);
+    expect(birdProblems(bird(1, { photo_exception: '   ' }), [photo(1, 1, 'closeup')], birdFields).join(' ')).toMatch(/say why/);
   });
   it('relaxes form fields for photo-only records', () => {
     expect(birdProblems(birds[2], photosByBird.get(birdId(3))!, birdFields)).toEqual([]);

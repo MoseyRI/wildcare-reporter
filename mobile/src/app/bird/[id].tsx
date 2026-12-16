@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Alert, Text } from 'react-native';
 import { DynamicForm } from '../../components/DynamicForm';
 import { LocationCard, type GpsFix } from '../../components/LocationCard';
+import { PhotoException } from '../../components/PhotoException';
 import { PhotoSection } from '../../components/PhotoSection';
 import { SpeciesPicker } from '../../components/SpeciesPicker';
 import { SuggestSpecies } from '../../components/SuggestSpecies';
@@ -195,6 +196,9 @@ function BirdBody({ bird, survey, photos, fields, speciesName, settings }: Loade
       </Card>
 
       <PhotoSection birdId={bird.id} photos={photos} editable={editable} />
+      {editable || bird.photo_exception !== null ? (
+        <PhotoException value={bird.photo_exception} editable={editable} onChange={(v) => patch({ photo_exception: v })} />
+      ) : null}
 
       {settings.outbreak_mode || bird.photo_only ? (
         <Card>

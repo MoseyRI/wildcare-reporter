@@ -26,10 +26,15 @@ export function birdProblems(bird: LocalBird, photos: LocalPhoto[], fields: Form
   if (bird.tag_number && !TAG_PATTERN.test(bird.tag_number)) {
     p.push('Tag number: letters, numbers and dashes only, up to 20.');
   }
-  if (photos.length < MIN_PHOTOS) p.push(`Add at least ${MIN_PHOTOS} photos.`);
+  const exception = !!bird.photo_exception?.trim();
+  if (exception) {
+    if (photos.length < 1) p.push('Add at least 1 photo.');
+  } else if (photos.length < MIN_PHOTOS) {
+    p.push(`Add at least ${MIN_PHOTOS} photos, or say why you can't.`);
+  }
   if (photos.length > MAX_PHOTOS) p.push(`No more than ${MAX_PHOTOS} photos.`);
-  if (!photos.some((x) => x.view === 'dorsal')) p.push('Add a back (dorsal) photo.');
-  if (!photos.some((x) => x.view === 'ventral')) p.push('Add a belly (ventral) photo.');
+  if (!exception && !photos.some((x) => x.view === 'dorsal')) p.push('Add a back (dorsal) photo.');
+  if (!exception && !photos.some((x) => x.view === 'ventral')) p.push('Add a belly (ventral) photo.');
   for (const e of validateForm(fields, bird.data, bird.photo_only)) p.push(`${e.label}: ${e.message}`);
   return p;
 }
@@ -44,7 +49,7 @@ export function surveyProblems(
   const out: Problem[] = [];
   const s = (message: string) => out.push({ where: 'Survey', message });
   if (!survey.beach_id) s('Pick the beach.');
-  if (!survey.ended_at) s('Tap "End survey" when you finish walking.');
+  if (!survey.ended_at) s('Tap "Done walking" to record when you stopped.');
   if (survey.ended_at && Date.parse(survey.ended_at) < Date.parse(survey.started_at)) {
     s('End time is before the start time.');
   }
@@ -100,6 +105,7 @@ export function buildSubmitPayload(args: {
       species_id: b.species_id,
       species_confident: b.species_confident,
       photo_only: b.photo_only,
+      photo_exception: b.photo_exception?.trim().slice(0, 300) || null,
       data: cleanFormData(birdFields, b.data),
       photos: (photosByBird.get(b.id) ?? []).map((p) => ({
         id: p.id,

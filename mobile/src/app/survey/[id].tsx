@@ -4,7 +4,7 @@ import { Alert, Pressable, Text } from 'react-native';
 import { BeachPicker } from '../../components/BeachPicker';
 import { DynamicForm } from '../../components/DynamicForm';
 import { SafetyNotice } from '../../components/SafetyNotice';
-import { Banner, Button, Card, Input, Label, Screen, colors, styles } from '../../components/ui';
+import { Banner, Button, Card, Help, Input, Label, Screen, colors, styles } from '../../components/ui';
 import { formatDate, formatTime, localDate, minutesBetween } from '../../lib/dates';
 import { useLocalQuery } from '../../lib/hooks';
 import { surveyProblems } from '../../lib/payload';
@@ -126,10 +126,10 @@ function SurveyBody({ survey, beach, birds, photos, surveyFields, birdFields, se
       return;
     }
     // Not ended yet: offer to end it now, so nobody has to scroll back up.
-    Alert.alert('End the survey now?', 'The end time will be recorded as now.', [
+    Alert.alert('Done walking?', 'The time you stopped walking will be recorded as now, and the survey submitted.', [
       { text: 'Cancel', style: 'cancel' },
       {
-        text: 'End and submit',
+        text: 'Submit',
         onPress: async () => {
           const v = endValues();
           setForm(v.data);
@@ -189,7 +189,18 @@ function SurveyBody({ survey, beach, birds, photos, surveyFields, birdFields, se
         </Text>
         <Text style={styles.muted}>With: {survey.participant_names.join(', ') || '–'}</Text>
         {isDraft && !survey.ended_at && !survey.turnaround_at ? <Button title="Turnaround" kind="secondary" onPress={turnaround} /> : null}
-        {isDraft && !survey.ended_at ? <Button title="End survey" onPress={end} /> : null}
+        {isDraft && !survey.ended_at ? (
+          <>
+            <Button title="Done walking" kind="secondary" onPress={end} accessibilityHint="Records the time you stopped walking. Does not submit." />
+            <Help>Tap when you stop walking, to record the time. This does not submit; you submit at the bottom.</Help>
+          </>
+        ) : null}
+        {isDraft && survey.ended_at ? (
+          <>
+            <Banner>Walk finished, not submitted yet. Fill in the beach conditions below, then tap “Submit survey”.</Banner>
+            <Button title="Still walking? Undo" kind="secondary" onPress={() => updateSurvey(survey.id, { ended_at: null })} />
+          </>
+        ) : null}
       </Card>
 
       <Card title={`Birds found: ${birds.length}`}>
@@ -225,7 +236,7 @@ function SurveyBody({ survey, beach, birds, photos, surveyFields, birdFields, se
         </Banner>
       ) : null}
 
-      {isDraft ? <Button title={survey.ended_at ? 'Submit survey' : 'End and submit survey'} onPress={submit} busy={busy} /> : null}
+      {isDraft ? <Button title="Submit survey" onPress={submit} busy={busy} /> : null}
       {editable && !isDraft ? <Button title="Edit survey" kind="secondary" onPress={reopen} /> : null}
       {editable ? <Button title="Delete survey" kind="danger" onPress={remove} /> : null}
 

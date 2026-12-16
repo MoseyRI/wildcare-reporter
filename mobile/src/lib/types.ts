@@ -97,6 +97,7 @@ export interface LocalBird {
   species_id: string | null;
   species_confident: boolean;
   photo_only: boolean;
+  photo_exception: string | null; // why fewer photos; null = usual back + belly rule
   data: FormData;
   created_at: string;
 }

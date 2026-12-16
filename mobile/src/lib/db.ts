@@ -40,6 +40,8 @@ const MIGRATIONS: string[] = [
     created_at TEXT NOT NULL);
   CREATE INDEX photos_bird ON photos (bird_id);
   `,
+  // 2: reason when the usual back + belly photos can't be taken
+  `ALTER TABLE birds ADD COLUMN photo_exception TEXT;`,
 ];
 
 async function open(): Promise<SQLite.SQLiteDatabase> {
