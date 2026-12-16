@@ -13,7 +13,7 @@ import { supabase } from '../lib/supabase';
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export default function SignIn() {
-  const { session } = useAuth();
+  const { session, signInNotice } = useAuth();
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
   const [link, setLink] = useState('');
@@ -65,6 +65,7 @@ export default function SignIn() {
     <Screen>
       <Text style={styles.h1}>Wildcare Reporter</Text>
       <Text style={styles.body}>For invited Wildcare beach survey volunteers.</Text>
+      {signInNotice && !error ? <Banner>{signInNotice}</Banner> : null}
       {error ? <Banner kind="error">{error}</Banner> : null}
       {step === 'email' ? (
         <Card>

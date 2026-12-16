@@ -15,6 +15,8 @@ interface AuthState {
   session: Session | null;
   profile: CachedProfile | null;
   refreshError: string | null;
+  /** Shown on the sign-in screen, e.g. when a sign-in has expired. */
+  signInNotice: string | null;
   refresh: () => Promise<void>;
   signOut: () => Promise<void>;
 }
@@ -26,6 +28,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [profile, setProfile] = useState<CachedProfile | null>(null);
   const [refreshError, setRefreshError] = useState<string | null>(null);
+  const [signInNotice, setSignInNotice] = useState<string | null>(null);
+
+  // The stored sign-in is gone or rejected (for example it expired while the
+  // phone was off). Go back to the sign-in screen WITHOUT wiping the phone:
+  // signing in again as the same volunteer keeps their unsent reports.
+  const sessionLost = useCallback(() => {
+    // Clears the client's stored session; the SIGNED_OUT event then resets the screen.
+    supabase.auth.signOut({ scope: 'local' }).catch(() => undefined);
+    setSession(null);
+    setRefreshError(null);
+    setSignInNotice('Your sign-in has expired. Please sign in again. Reports saved on this phone are kept.');
+  }, []);
   const userIdRef = useRef<string | null>(null);
 
   const refresh = useCallback(async () => {
@@ -44,17 +58,40 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       wipePhotoFiles();
     }
     if (owner !== uid) await setKv('owner_id', uid);
+    const { data: current } = await supabase.auth.getSession();
+    if (!current.session) {
+      // Offline we keep the cached sign-in; online with no session means it's gone.
+      const net = await Network.getNetworkStateAsync().catch(() => null);
+      if (net?.isInternetReachable) sessionLost();
+      return;
+    }
     try {
       await refreshReferenceData(uid);
       setRefreshError(null);
     } catch (e) {
       // Offline is normal on a beach; cached lists keep working.
       const msg = (e as Error).message ?? '';
-      if (!/network|fetch|timed out/i.test(msg)) setRefreshError(msg);
+      if (/permission denied|JWT|not authorized|invalid claim/i.test(msg)) {
+        // Requests went out without a valid sign-in. Try renewing it once.
+        const { error } = await supabase.auth.refreshSession();
+        if (error) {
+          sessionLost();
+          return;
+        }
+        try {
+          await refreshReferenceData(uid);
+          setRefreshError(null);
+        } catch {
+          sessionLost();
+          return;
+        }
+      } else if (!/network|fetch|timed out/i.test(msg)) {
+        setRefreshError(msg);
+      }
     }
     setProfile(await getCachedProfile());
     syncNow().catch(() => undefined);
-  }, []);
+  }, [sessionLost]);
 
   useEffect(() => {
     // A volunteer signed in at home stays signed in on the beach: the stored
@@ -70,6 +107,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setSession(s);
       const changedUser = (s?.user.id ?? null) !== userIdRef.current;
       userIdRef.current = s?.user.id ?? null;
+      if (event === 'SIGNED_IN') setSignInNotice(null);
       if (event === 'SIGNED_IN' && changedUser) refresh();
     });
     return () => sub.subscription.unsubscribe();
@@ -113,7 +151,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <Ctx.Provider value={{ ready, session, profile, refreshError, refresh, signOut }}>{children}</Ctx.Provider>
+    <Ctx.Provider value={{ ready, session, profile, refreshError, signInNotice, refresh, signOut }}>{children}</Ctx.Provider>
   );
 }
 
