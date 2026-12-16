@@ -1,11 +1,13 @@
-// Invite-only sign-in with a one-time email code. No passwords, and no
-// account is created here: shouldCreateUser is false, and the server only
-// accepts invited emails.
+// Invite-only sign-in with a one-time email code (or the sign-in link from
+// the same email, pasted in). No passwords, and no account is created here:
+// shouldCreateUser is false, and the server only accepts invited emails.
 import { Redirect } from 'expo-router';
 import { useState } from 'react';
 import { Text } from 'react-native';
 import { Banner, Button, Card, Help, Input, Label, Screen, styles } from '../components/ui';
 import { useAuth } from '../lib/auth';
+import { SUPABASE_URL } from '../lib/config';
+import { parseSignInLink } from '../lib/signInLink';
 import { supabase } from '../lib/supabase';
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -14,6 +16,7 @@ export default function SignIn() {
   const { session } = useAuth();
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
+  const [link, setLink] = useState('');
   const [step, setStep] = useState<'email' | 'code'>('email');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -43,6 +46,19 @@ export default function SignIn() {
     const { error: err } = await supabase.auth.verifyOtp({ email, token: c, type: 'email' });
     setBusy(false);
     if (err) setError(/expired|invalid/i.test(err.message) ? 'That code is wrong or has expired. Ask for a new one.' : 'Sign-in failed. Try again.');
+  };
+
+  const signInWithLink = async () => {
+    const parsed = parseSignInLink(link, SUPABASE_URL);
+    if (!parsed) return setError('That doesn’t look like a sign-in link from Wildcare Reporter’s email.');
+    setBusy(true);
+    setError(null);
+    const { error: err } =
+      parsed.kind === 'token_hash'
+        ? await supabase.auth.verifyOtp({ token_hash: parsed.tokenHash, type: parsed.type })
+        : await supabase.auth.setSession({ access_token: parsed.accessToken, refresh_token: parsed.refreshToken });
+    setBusy(false);
+    if (err) setError('That link has expired or was already used. Ask for a new email.');
   };
 
   return (
@@ -81,6 +97,17 @@ export default function SignIn() {
             maxLength={10}
           />
           <Button title="Sign in" onPress={verify} busy={busy} />
+          <Label>Got a link instead of a code?</Label>
+          <Help>Copy the link from the email (press and hold it, then Copy link) and paste it here. Don’t open it first.</Help>
+          <Input
+            value={link}
+            onChangeText={setLink}
+            autoCapitalize="none"
+            autoCorrect={false}
+            accessibilityLabel="Sign-in link"
+            maxLength={4000}
+          />
+          <Button title="Sign in with link" kind="secondary" onPress={signInWithLink} busy={busy} disabled={!link.trim()} />
           <Button title="Use a different email" kind="secondary" onPress={() => { setStep('email'); setCode(''); setError(null); }} />
         </Card>
       )}
