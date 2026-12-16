@@ -8,6 +8,7 @@ import { SpeciesPicker } from '../../components/SpeciesPicker';
 import { SuggestSpecies } from '../../components/SuggestSpecies';
 import { Banner, Button, Card, Chip, Input, Label, Row, Screen, ToggleRow, colors, styles } from '../../components/ui';
 import { useLocalQuery } from '../../lib/hooks';
+import { validateForm } from '../../lib/forms';
 import { birdProblems, TAG_PATTERN } from '../../lib/payload';
 import { getCachedSettings } from '../../lib/refData';
 import {
@@ -66,6 +67,10 @@ function BirdBody({ bird, survey, photos, fields, speciesName, settings }: Loade
   const [showProblems, setShowProblems] = useState(false);
   const editable = survey.status === 'draft';
   const problems = birdProblems({ ...bird, data: form }, photos, fields);
+  // Shown next to each field once the volunteer tries to finish.
+  const fieldErrors = showProblems
+    ? Object.fromEntries(validateForm(fields, form, bird.photo_only).map((e) => [e.key, e.message]))
+    : undefined;
   const patch = (p: Partial<LocalBird>) => updateBird(bird.id, p);
 
   const setField = (key: string, v: FormValue) => {
@@ -80,7 +85,8 @@ function BirdBody({ bird, survey, photos, fields, speciesName, settings }: Loade
     if (problems.length) {
       setShowProblems(true);
       if (!thenAddAnother) {
-        Alert.alert('Not finished yet', 'This bird is saved on the phone, but needs more before the survey can be submitted.', [
+        const list = problems.slice(0, 6).map((p) => `• ${p}`).join('\n') + (problems.length > 6 ? `\n…and ${problems.length - 6} more` : '');
+        Alert.alert('Not finished yet', `This bird is saved on the phone. Still needed:\n\n${list}\n\nMissing answers are marked in red below.`, [
           { text: 'Keep editing', style: 'cancel' },
           { text: 'Back to survey', onPress: () => router.back() },
         ]);
@@ -203,7 +209,7 @@ function BirdBody({ bird, survey, photos, fields, speciesName, settings }: Loade
       ) : null}
 
       <Text style={styles.h1}>Details</Text>
-      <DynamicForm fields={fields} data={form} onChange={setField} relaxed={bird.photo_only} disabled={!editable} />
+      <DynamicForm fields={fields} data={form} onChange={setField} errors={fieldErrors} relaxed={bird.photo_only} disabled={!editable} />
 
       {showProblems && problems.length ? (
         <Banner kind="error">

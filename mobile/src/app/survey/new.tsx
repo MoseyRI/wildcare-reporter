@@ -8,6 +8,7 @@ import { Banner, Button, Card, Help, Input, Label, Screen, styles } from '../../
 import { useAuth } from '../../lib/auth';
 import { formatDistance, nearestBeaches } from '../../lib/geo';
 import { useLocalQuery } from '../../lib/hooks';
+import { ensureLocationPermission } from '../../lib/location';
 import { getCachedSettings } from '../../lib/refData';
 import { createSurvey, getFields, listBeaches } from '../../lib/repo';
 import type { Beach } from '../../lib/types';
@@ -25,8 +26,8 @@ export default function NewSurvey() {
 
   useEffect(() => {
     (async () => {
-      const p = await Location.getForegroundPermissionsAsync();
-      if (!p.granted) return;
+      // Asked once for the whole app, before the first bird.
+      if ((await ensureLocationPermission()) !== 'granted') return;
       const last = await Location.getLastKnownPositionAsync({ maxAge: 5 * 60_000 });
       const loc = last ?? (await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced }));
       setPos({ lat: loc.coords.latitude, lng: loc.coords.longitude });

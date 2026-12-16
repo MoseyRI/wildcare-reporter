@@ -76,12 +76,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [refresh]);
 
   // Upload when signal returns and when the app comes back to the foreground.
+  const lastForegroundRefresh = useRef(0);
   useEffect(() => {
+    lastForegroundRefresh.current = Date.now(); // launch already refreshed
     const net = Network.addNetworkStateListener((state) => {
       if (state.isInternetReachable && userIdRef.current) refresh();
     });
     const app = AppState.addEventListener('change', (s) => {
-      if (s === 'active' && userIdRef.current) syncNow().catch(() => undefined);
+      if (s !== 'active' || !userIdRef.current) return;
+      // Pick up list and form changes (such as new help text) at most every 15 minutes.
+      if (Date.now() - lastForegroundRefresh.current > 15 * 60_000) {
+        lastForegroundRefresh.current = Date.now();
+        refresh();
+      } else {
+        syncNow().catch(() => undefined);
+      }
     });
     const timer = setInterval(() => {
       if (userIdRef.current) syncNow().catch(() => undefined);

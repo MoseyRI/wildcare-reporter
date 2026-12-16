@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Alert, Platform, Text, View } from 'react-native';
 import MapView, { Marker } from 'react-native-maps';
 import { ANDROID_MAPS_ENABLED } from '../lib/config';
+import { ensureLocationPermission } from '../lib/location';
 import { ACCURACY_WARNING_M, formatCoord, isInRhodeIsland } from '../lib/geo';
 import { Banner, Button, Card, colors, styles } from './ui';
 
@@ -32,15 +33,14 @@ export function LocationCard({
   onFix: (f: GpsFix) => void;
   onAdjust: (lat: number, lng: number) => void;
 }) {
-  const [perm, setPerm] = useState<'unknown' | 'ask' | 'granted' | 'denied'>('unknown');
+  const [perm, setPerm] = useState<'unknown' | 'granted' | 'denied'>('unknown');
   const [watching, setWatching] = useState(false);
   const best = useRef<GpsFix | null>(fix);
   const adjusted = !!(fix && point && (fix.gps_lat !== point.lat || fix.gps_lng !== point.lng));
 
   useEffect(() => {
-    Location.getForegroundPermissionsAsync().then((p) =>
-      setPerm(p.granted ? 'granted' : p.canAskAgain ? 'ask' : 'denied'),
-    );
+    // Uses the app-wide answer; the phone only asks if it never has.
+    ensureLocationPermission().then(setPerm).catch(() => setPerm('denied'));
   }, []);
 
   // Watch for a better fix for up to 90 s, or until accuracy is within 10 m.
@@ -87,10 +87,6 @@ export function LocationCard({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [perm, editable]);
 
-  const ask = async () => {
-    const p = await Location.requestForegroundPermissionsAsync();
-    setPerm(p.granted ? 'granted' : 'denied');
-  };
 
   const adjust = (lat: number, lng: number) => {
     if (!isInRhodeIsland(lat, lng)) {
@@ -105,15 +101,6 @@ export function LocationCard({
 
   return (
     <Card title="Location">
-      {perm === 'ask' ? (
-        <>
-          <Text style={styles.body}>
-            The app records where each bird was found. It uses your location only while this screen is open, never in the
-            background.
-          </Text>
-          <Button title="Allow location" onPress={ask} />
-        </>
-      ) : null}
       {perm === 'denied' ? (
         <Banner kind="error">Location is off for Wildcare Reporter. Turn it on in your phone’s Settings to record where the bird was found.</Banner>
       ) : null}
