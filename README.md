@@ -9,8 +9,9 @@ Security, private photo storage, invite-only email-code sign-in, and
 versioned form definitions.
 
 **Phase 2: phone app (in progress).** The Expo app in [`mobile/`](mobile/README.md):
-surveys, birds, GPS, species, photos and an offline outbox. Photo-based
-species suggestions come next. The staff dashboard is Phase 3.
+surveys, birds, GPS, species, photos, an offline outbox, and photo-based
+species suggestions (Claude vision; the volunteer confirms). The staff
+dashboard is Phase 3.
 
 ## Layout
 
@@ -93,9 +94,18 @@ Run the tests locally first (`./scripts/rehearse-db.sh`). Setup (once):
 - [ ] Wildcare reviews the generated beach and species lists (`data/reference/`):
       confirm public/private for each beach, add refuges, and add or remove species.
 - [ ] COASST defines the "WF" measurement and "Motor" line, so they can be added in a new protocol version.
-- [ ] Phase 2: photo species suggestions, and testing the app on real phones at a beach with poor signal.
+- [x] Phase 2: photo species suggestions (live 16 Dec 2026; Supabase secret `ANTHROPIC_API_KEY` set).
+- [ ] Phase 2: test the app on real phones at a beach with poor signal.
+- [ ] **Beach coverage** (spec, "Beach coverage"; approved 16 Dec 2026):
+  - [ ] Wildcare picks representative survey beaches (ask COASST East Coast for site-selection guidance).
+  - [ ] Beach adoption: 2 or 3 volunteers per survey beach, assigned by staff (Phase 3 dashboard).
+  - [ ] App: adopted beaches listed first with next due date; surveys of other beaches labelled incidental (Phase 2).
+  - [ ] Due and overdue reminders to adopters (Phase 3).
+  - [ ] Staff coverage map: adopted, due, overdue, no adopters (Phase 3).
+  - [ ] Exports keep incidental surveys separate from regular ones (Phase 3).
 - [ ] Android map: a Google Maps SDK key restricted to the app (see `mobile/README.md`).
-- [ ] Phase 3 staff dashboard (see the spec).
+- [ ] Phase 3 staff dashboard (see the spec), including the coverage features above.
+- [ ] Wildcare orgAdmins approve the AI provider terms for species suggestions.
 
 ## Security
 
