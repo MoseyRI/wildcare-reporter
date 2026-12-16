@@ -70,7 +70,7 @@ function SurveyBody({ survey, beach, birds, photos, surveyFields, birdFields, se
   const editable = isEditable(survey);
   const isDraft = survey.status === 'draft';
   const hasField = (k: string) => surveyFields.some((f) => f.key === k);
-  const problems = surveyProblems({ ...survey, data: form }, birds, photos, surveyFields, birdFields);
+  const problems = surveyProblems({ ...survey, ended_at: survey.ended_at ?? new Date().toISOString(), data: form }, birds, photos, surveyFields, birdFields);
 
   const setField = (key: string, v: FormValue) => {
     const next = { ...form, [key]: v };
@@ -85,14 +85,20 @@ function SurveyBody({ survey, beach, birds, photos, surveyFields, birdFields, se
     updateSurvey(survey.id, { turnaround_at: now, data: next });
   };
 
-  const end = () => {
+  // Ending fills in the end time, and travel time back when there was a turnaround.
+  const endValues = () => {
     const now = new Date().toISOString();
-    let next = form;
-    if (survey.turnaround_at && hasField('travel_back_min')) {
-      next = { ...form, travel_back_min: minutesBetween(survey.turnaround_at, now) };
-    }
-    setForm(next);
-    updateSurvey(survey.id, { ended_at: now, data: next });
+    const next =
+      survey.turnaround_at && hasField('travel_back_min')
+        ? { ...form, travel_back_min: minutesBetween(survey.turnaround_at, now) }
+        : form;
+    return { ended_at: now, data: next };
+  };
+
+  const end = async () => {
+    const v = endValues();
+    setForm(v.data);
+    await updateSurvey(survey.id, v);
   };
 
   const saveDate = (v: string) => {
@@ -100,8 +106,9 @@ function SurveyBody({ survey, beach, birds, photos, surveyFields, birdFields, se
     if (DATE.test(v) && v <= localDate() && v >= '2000-01-01') updateSurvey(survey.id, { survey_date: v });
   };
 
-  const submit = async () => {
-    if (problems.length) {
+  const finishSubmit = async (ended: { ended_at: string | null; data: FormData }) => {
+    const found = surveyProblems({ ...survey, ...ended }, birds, photos, surveyFields, birdFields);
+    if (found.length) {
       setShowProblems(true);
       return;
     }
@@ -111,6 +118,26 @@ function SurveyBody({ survey, beach, birds, photos, surveyFields, birdFields, se
     syncNow().catch(() => undefined);
     Alert.alert('Saved, will upload', birds.length ? `${birds.length} bird${birds.length === 1 ? '' : 's'} recorded.` : 'Zero-find survey recorded. Thank you!');
     router.replace('/');
+  };
+
+  const submit = () => {
+    if (survey.ended_at) {
+      finishSubmit({ ended_at: survey.ended_at, data: form });
+      return;
+    }
+    // Not ended yet: offer to end it now, so nobody has to scroll back up.
+    Alert.alert('End the survey now?', 'The end time will be recorded as now.', [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'End and submit',
+        onPress: async () => {
+          const v = endValues();
+          setForm(v.data);
+          await updateSurvey(survey.id, v);
+          await finishSubmit(v);
+        },
+      },
+    ]);
   };
 
   const reopen = () =>
@@ -198,7 +225,7 @@ function SurveyBody({ survey, beach, birds, photos, surveyFields, birdFields, se
         </Banner>
       ) : null}
 
-      {isDraft ? <Button title="Submit survey" onPress={submit} busy={busy} /> : null}
+      {isDraft ? <Button title={survey.ended_at ? 'Submit survey' : 'End and submit survey'} onPress={submit} busy={busy} /> : null}
       {editable && !isDraft ? <Button title="Edit survey" kind="secondary" onPress={reopen} /> : null}
       {editable ? <Button title="Delete survey" kind="danger" onPress={remove} /> : null}
 
