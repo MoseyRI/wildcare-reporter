@@ -1,0 +1,133 @@
+{
+  "id": "20000000-0000-4000-8000-000000000001",
+  "beach_id": "00000000-0000-4000-b000-000000000001",
+  "protocol_version_id": "coasst-wc-2025",
+  "survey_date": "2026-12-01",
+  "started_at": "2026-12-01T14:00:00.000Z",
+  "ended_at": "2026-12-01T15:30:00.000Z",
+  "participant_names": [
+    "Val One",
+    "Pat Partner"
+  ],
+  "bird_count": 3,
+  "data": {
+    "whole_beach_surveyed": true,
+    "weather": "clouds",
+    "travel_out_min": 40,
+    "oil_frequency": "none",
+    "comments": "Windy"
+  },
+  "app_version": "0.1.0",
+  "client_created_at": "2026-12-01T14:00:00.000Z",
+  "submitted_at": "2026-12-01T15:31:00.000Z",
+  "birds": [
+    {
+      "id": "30000000-0000-4000-8000-000000000001",
+      "bird_number": 1,
+      "refound": false,
+      "tag_number": null,
+      "tag_body_part": null,
+      "gps_lat": 41.4512,
+      "gps_lng": -71.4521,
+      "gps_accuracy_m": 6,
+      "gps_captured_at": "2026-12-01T14:20:00.000Z",
+      "lat": 41.4512,
+      "lng": -71.4521,
+      "species_id": "00000000-0000-4000-c000-000000000001",
+      "species_confident": true,
+      "photo_only": false,
+      "data": {
+        "where_found": "wrack",
+        "body_intact": true
+      },
+      "photos": [
+        {
+          "id": "40000000-0000-4000-8000-000000000011",
+          "view": "dorsal",
+          "storage_path": "00000000-0000-4000-a000-000000000001/30000000-0000-4000-8000-000000000001/40000000-0000-4000-8000-000000000011.jpg"
+        },
+        {
+          "id": "40000000-0000-4000-8000-000000000012",
+          "view": "ventral",
+          "storage_path": "00000000-0000-4000-a000-000000000001/30000000-0000-4000-8000-000000000001/40000000-0000-4000-8000-000000000012.jpg"
+        }
+      ]
+    },
+    {
+      "id": "30000000-0000-4000-8000-000000000002",
+      "bird_number": 2,
+      "refound": true,
+      "tag_number": "RI-0042",
+      "tag_body_part": "right wing",
+      "gps_lat": 41.4512,
+      "gps_lng": -71.4521,
+      "gps_accuracy_m": 6,
+      "gps_captured_at": "2026-12-01T14:20:00.000Z",
+      "lat": 41.4515,
+      "lng": -71.4521,
+      "species_id": "00000000-0000-4000-c000-000000000001",
+      "species_confident": false,
+      "photo_only": false,
+      "data": {
+        "where_found": "high",
+        "body_intact": false,
+        "body_head": true,
+        "body_breast": true,
+        "feet_count": 1,
+        "wing_right": true,
+        "wing_left": false,
+        "tarsus_mm": 62.5,
+        "entangled": true,
+        "entanglement_type": [
+          "line"
+        ]
+      },
+      "photos": [
+        {
+          "id": "40000000-0000-4000-8000-000000000021",
+          "view": "dorsal",
+          "storage_path": "00000000-0000-4000-a000-000000000001/30000000-0000-4000-8000-000000000002/40000000-0000-4000-8000-000000000021.jpg"
+        },
+        {
+          "id": "40000000-0000-4000-8000-000000000022",
+          "view": "ventral",
+          "storage_path": "00000000-0000-4000-a000-000000000001/30000000-0000-4000-8000-000000000002/40000000-0000-4000-8000-000000000022.jpg"
+        },
+        {
+          "id": "40000000-0000-4000-8000-000000000023",
+          "view": "closeup",
+          "storage_path": "00000000-0000-4000-a000-000000000001/30000000-0000-4000-8000-000000000002/40000000-0000-4000-8000-000000000023.jpg"
+        }
+      ]
+    },
+    {
+      "id": "30000000-0000-4000-8000-000000000003",
+      "bird_number": 3,
+      "refound": false,
+      "tag_number": null,
+      "tag_body_part": null,
+      "gps_lat": 41.4512,
+      "gps_lng": -71.4521,
+      "gps_accuracy_m": 6,
+      "gps_captured_at": "2026-12-01T14:20:00.000Z",
+      "lat": 41.4512,
+      "lng": -71.4521,
+      "species_id": "00000000-0000-4000-c000-000000000001",
+      "species_confident": true,
+      "photo_only": true,
+      "data": {},
+      "photos": [
+        {
+          "id": "40000000-0000-4000-8000-000000000031",
+          "view": "ventral",
+          "storage_path": "00000000-0000-4000-a000-000000000001/30000000-0000-4000-8000-000000000003/40000000-0000-4000-8000-000000000031.jpg"
+        },
+        {
+          "id": "40000000-0000-4000-8000-000000000032",
+          "view": "dorsal",
+          "storage_path": "00000000-0000-4000-a000-000000000001/30000000-0000-4000-8000-000000000003/40000000-0000-4000-8000-000000000032.jpg"
+        }
+      ]
+    }
+  ]
+}

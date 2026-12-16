@@ -4,17 +4,21 @@ iOS and Android app for Wildcare volunteers to record COASST beached-bird
 surveys on Rhode Island beaches, with a Supabase backend and a staff
 dashboard. Built from the signed-off spec (15 December 2026).
 
-**Phase 1 (this repo today): backend foundation.** Database schema, Row Level
+**Phase 1: backend foundation (live).** Database schema, Row Level
 Security, private photo storage, invite-only email-code sign-in, and
-versioned form definitions. The phone app (Phase 2) and staff dashboard
-(Phase 3) come next.
+versioned form definitions.
+
+**Phase 2: phone app (in progress).** The Expo app in [`mobile/`](mobile/README.md):
+surveys, birds, GPS, species, photos and an offline outbox. Photo-based
+species suggestions come next. The staff dashboard is Phase 3.
 
 ## Layout
 
 | Path | What it is |
 | --- | --- |
+| `mobile/` | The iOS and Android app (see [mobile/README.md](mobile/README.md)) |
 | `supabase/migrations/` | Reviewed SQL migrations, applied in filename order |
-| `supabase/tests/` | Access-control and validation tests (plain SQL) |
+| `supabase/tests/` | Access-control, validation and app-contract tests (plain SQL) |
 | `supabase/tests/local-stub/` | Tiny stand-in for Supabase internals, for Docker-free rehearsal |
 | `supabase/functions/invite-user/` | Edge Function an admin calls to invite someone |
 | `supabase/templates/` | Sign-in code and invite email templates |
@@ -87,7 +91,9 @@ Deploys run from GitHub Actions ("Deploy to Supabase"), only after a merge to
 - [ ] Wildcare reviews the generated beach and species lists (`data/reference/`):
       confirm public/private for each beach, add refuges, and add or remove species.
 - [ ] COASST defines the "WF" measurement and "Motor" line, so they can be added in a new protocol version.
-- [ ] Phase 2 phone app, Phase 3 staff dashboard (see the spec).
+- [ ] Phase 2: photo species suggestions, and testing the app on real phones at a beach with poor signal.
+- [ ] Android map: a Google Maps SDK key restricted to the app (see `mobile/README.md`).
+- [ ] Phase 3 staff dashboard (see the spec).
 
 ## Security
 

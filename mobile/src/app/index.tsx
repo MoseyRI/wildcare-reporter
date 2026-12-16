@@ -1,0 +1,114 @@
+import { Redirect, router } from 'expo-router';
+import { useState } from 'react';
+import { Alert, Pressable, Text, View } from 'react-native';
+import { Banner, Button, Card, Screen, colors, styles } from '../components/ui';
+import { useAuth } from '../lib/auth';
+import { formatDate, formatTime } from '../lib/dates';
+import { useLocalQuery } from '../lib/hooks';
+import { getBeach, listSurveys, outboxCounts } from '../lib/repo';
+import { syncNow } from '../lib/sync';
+import type { LocalSurvey, OutboxStatus } from '../lib/types';
+
+const STATUS: Record<OutboxStatus, string> = {
+  draft: 'In progress',
+  waiting: 'Saved, will upload',
+  uploading: 'Uploading…',
+  uploaded: 'Uploaded',
+  failed: 'Upload failed, will retry',
+};
+
+export default function Home() {
+  const { ready, session, profile, refreshError, refresh, signOut } = useAuth();
+  const [syncing, setSyncing] = useState(false);
+  const [syncMsg, setSyncMsg] = useState<string | null>(null);
+  const { data: counts } = useLocalQuery(outboxCounts);
+  const { data: surveys = [] } = useLocalQuery(async () => {
+    const list = await listSurveys();
+    return Promise.all(list.map(async (s) => ({ s, beach: (await getBeach(s.beach_id))?.name ?? 'Beach not picked' })));
+  });
+
+  if (!ready) return null;
+  if (!session) return <Redirect href="/sign-in" />;
+
+  const pending = (counts?.waiting ?? 0) + (counts?.failed ?? 0);
+
+  const sync = async () => {
+    setSyncing(true);
+    setSyncMsg(null);
+    await refresh();
+    const r = await syncNow(true);
+    setSyncing(false);
+    setSyncMsg(r.skipped ?? (r.failed ? `${r.uploaded} uploaded, ${r.failed} still waiting.` : r.uploaded ? `${r.uploaded} uploaded.` : 'Nothing waiting.'));
+  };
+
+  const confirmSignOut = () => {
+    const unsynced = pending + (counts?.drafts ?? 0);
+    Alert.alert(
+      'Sign out?',
+      unsynced
+        ? `${unsynced} report${unsynced === 1 ? ' has' : 's have'} not uploaded. Signing out deletes ${unsynced === 1 ? 'it' : 'them'} from this phone for good.`
+        : 'Your uploaded reports stay safe with Wildcare.',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        { text: unsynced ? 'Delete and sign out' : 'Sign out', style: 'destructive', onPress: signOut },
+      ],
+    );
+  };
+
+  const inProgress = surveys.filter(({ s }) => s.status === 'draft');
+  const rest = surveys.filter(({ s }) => s.status !== 'draft');
+
+  return (
+    <Screen>
+      <Text style={styles.h1}>Hi {profile?.full_name?.split(' ')[0] ?? 'there'}</Text>
+      {refreshError ? <Banner kind="error">{refreshError}</Banner> : null}
+
+      <Button title="Start a survey" onPress={() => router.push('/survey/new')} />
+
+      <Card title="Upload">
+        <Text style={styles.body}>
+          {pending ? `${pending} report${pending === 1 ? '' : 's'} waiting to upload` : 'Everything is uploaded.'}
+        </Text>
+        {syncMsg ? <Text style={styles.muted}>{syncMsg}</Text> : null}
+        <Button title="Sync now" kind="secondary" onPress={sync} busy={syncing} />
+      </Card>
+
+      {inProgress.length ? (
+        <Card title="In progress">
+          {inProgress.map(({ s, beach }) => (
+            <SurveyRow key={s.id} s={s} beach={beach} />
+          ))}
+        </Card>
+      ) : null}
+
+      <Card title="Your surveys">
+        {rest.length ? rest.map(({ s, beach }) => <SurveyRow key={s.id} s={s} beach={beach} />) : (
+          <Text style={styles.muted}>Surveys you submit from this phone appear here.</Text>
+        )}
+      </Card>
+
+      <View style={{ marginTop: 20 }}>
+        <Text style={styles.muted}>Signed in as {profile?.email ?? session.user.email}</Text>
+        <Button title="Sign out" kind="danger" onPress={confirmSignOut} />
+      </View>
+    </Screen>
+  );
+}
+
+function SurveyRow({ s, beach }: { s: LocalSurvey; beach: string }) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      onPress={() => router.push(`/survey/${s.id}`)}
+      style={({ pressed }) => [{ paddingVertical: 10, borderTopWidth: 1, borderColor: colors.line }, pressed && { opacity: 0.6 }]}
+    >
+      <Text style={styles.body}>
+        {beach} · {formatDate(s.survey_date)} {formatTime(s.started_at)}
+      </Text>
+      <Text style={[styles.muted, s.status === 'failed' && { color: colors.danger }]}>
+        {STATUS[s.status]}
+        {s.status === 'failed' && s.last_error ? `: ${s.last_error}` : ''}
+      </Text>
+    </Pressable>
+  );
+}

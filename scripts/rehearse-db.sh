@@ -27,6 +27,7 @@ trap cleanup EXIT
 "${AS[@]}" "$PGBIN/initdb" -D "$WORK/data" -U postgres --auth=trust >/dev/null
 "${AS[@]}" "$PGBIN/pg_ctl" -D "$WORK/data" -o "-k $WORK -p $PORT -c listen_addresses=''" -l "$WORK/log" -w start >/dev/null
 
+cd "$ROOT"  # tests read fixtures by path from the repository root
 PSQL=(psql -X -q -t -o /dev/null -v ON_ERROR_STOP=1 -h "$WORK" -p "$PORT" -U postgres -d postgres)
 
 # AUTO_GRANTS=0 mimics a project created with "Grant API access to new tables

@@ -74,3 +74,19 @@ including the database owner.
   database has confirmed the caller is an admin with 2FA.
 - Deploy credentials live in the GitHub `production` environment, which
   requires a manual approval.
+
+## Phone app
+
+- Ships only the Supabase URL and publishable key; the build refuses a key
+  that looks secret. All access decisions stay on the server.
+- Session tokens live in the iOS Keychain / Android Keystore via
+  `expo-secure-store` (this device only, after first unlock).
+- Reports and photos wait in the app's private sandbox (SQLite and files).
+  Android cloud backup is disabled. Signing out wipes them after a warning.
+- Photos are re-encoded before upload, which strips EXIF (including the
+  phone's GPS). Uploads go only to `<user id>/<bird id>/<photo id>.jpg`, the
+  path the storage policy allows, and cannot overwrite.
+- Location permission is foreground-only; background location, microphone
+  and contacts permissions are blocked in the build.
+- `supabase/tests/02_app_payload.sql` checks the app's reads work under RLS
+  and that the app's exact upload payload is accepted.
