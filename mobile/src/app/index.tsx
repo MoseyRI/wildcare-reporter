@@ -67,6 +67,13 @@ export default function Home() {
 
       <Button title="Start a survey" onPress={() => router.push('/survey/new')} />
 
+      {myBeaches.length ? null : (
+        <Card title="Choose your beach">
+          <Text style={styles.body}>Pick a beach near you that you can walk about once a month. Beaches that still need walkers are shown first.</Text>
+          <Button title="Choose your beach" kind="secondary" onPress={() => router.push('/beaches')} />
+        </Card>
+      )}
+
       {myBeaches.length ? (
         <Card title="Your beaches">
           {myBeaches.map(({ beach, status, label, adopters }) => (
@@ -90,6 +97,7 @@ export default function Home() {
               {adopters > 1 ? <Text style={styles.muted}>Shared with {adopters - 1} other volunteer{adopters === 2 ? '' : 's'}</Text> : null}
             </Pressable>
           ))}
+          <Button title="Change your beaches" kind="secondary" onPress={() => router.push('/beaches')} />
         </Card>
       ) : null}
 

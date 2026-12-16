@@ -50,6 +50,7 @@ export default function RootLayout() {
         >
           <Stack.Screen name="index" options={{ title: 'Wildcare Reporter' }} />
           <Stack.Screen name="sign-in" options={{ title: 'Sign in', headerBackVisible: false }} />
+          <Stack.Screen name="beaches" options={{ title: 'Choose your beaches' }} />
           <Stack.Screen name="survey/new" options={{ title: 'New survey' }} />
           <Stack.Screen name="survey/[id]" options={{ title: 'Survey' }} />
           <Stack.Screen name="bird/[id]" options={{ title: 'Bird' }} />

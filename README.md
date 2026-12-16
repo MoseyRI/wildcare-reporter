@@ -98,9 +98,10 @@ Run the tests locally first (`./scripts/rehearse-db.sh`). Setup (once):
 - [ ] Phase 2: test the app on real phones at a beach with poor signal.
 - [ ] **Beach coverage** (spec, "Beach coverage"; approved 16 Dec 2026):
   - [ ] Wildcare picks representative survey beaches (ask COASST East Coast for site-selection guidance).
-  - [ ] Beach adoption: 2 or 3 volunteers per survey beach, assigned by staff (Phase 3 dashboard).
+  - [x] Volunteers choose their own beaches in the app ("Choose your beaches", up to 3 each; beaches needing walkers listed first) and can leave one (migration 13: `adopt_beach`, `leave_beach`, `beach_walker_counts`).
+  - [ ] Staff adjust adoptions and walk intervals in the Phase 3 dashboard. Aim for 2 or 3 walkers per beach.
   - [x] App: adopted beaches listed first with next due date; surveys of other beaches labelled incidental (Phase 2, migration 12).
-  - [ ] Until the dashboard exists, staff assign adoptions with SQL (`public.beach_adoptions`).
+  - [ ] Until the dashboard exists, staff changes (extra beaches, different intervals) are made with SQL on `public.beach_adoptions`.
   - [ ] Due and overdue reminders to adopters (Phase 3).
   - [ ] Staff coverage map: adopted, due, overdue, no adopters (Phase 3).
   - [ ] Exports keep incidental surveys separate from regular ones (Phase 3).

@@ -16,3 +16,4 @@ supabase/.branches/
 node_modules/
 .DS_Store
 deno.lock
+wildcare-reporter.code-workspace

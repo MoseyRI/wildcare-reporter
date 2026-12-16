@@ -95,9 +95,16 @@ export async function refreshReferenceData(userId: string): Promise<void> {
   );
   // Adopted beaches and due dates. Not fatal: an older server, or a hiccup,
   // keeps the last cached list rather than blocking sign-in.
-  const adoptions = await supabase.rpc('my_beach_status');
-  if (!adoptions.error) await setKv('adoptions', JSON.stringify(parseAdoptions(adoptions.data)));
+  await refreshAdoptions().catch(() => undefined);
   await setKv('reference_refreshed_at', new Date().toISOString());
+  notifyLocalChange();
+}
+
+/** Re-downloads the volunteer's adopted beaches (after choosing or leaving one). */
+export async function refreshAdoptions(): Promise<void> {
+  const adoptions = await supabase.rpc('my_beach_status');
+  if (adoptions.error) throw new Error(adoptions.error.message);
+  await setKv('adoptions', JSON.stringify(parseAdoptions(adoptions.data)));
   notifyLocalChange();
 }
 
