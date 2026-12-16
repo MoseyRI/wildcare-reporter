@@ -3,7 +3,8 @@
 // shouldCreateUser is false, and the server only accepts invited emails.
 import { Redirect } from 'expo-router';
 import { useState } from 'react';
-import { Text } from 'react-native';
+import { Text, View } from 'react-native';
+import { WildcareLogo } from '../components/Brand';
 import { Banner, Button, Card, Help, Input, Label, Screen, styles } from '../components/ui';
 import { useAuth } from '../lib/auth';
 import { SUPABASE_URL } from '../lib/config';
@@ -63,6 +64,9 @@ export default function SignIn() {
 
   return (
     <Screen>
+      <View style={{ alignItems: 'center' }}>
+        <WildcareLogo size={96} />
+      </View>
       <Text style={styles.h1}>Wildcare Reporter</Text>
       <Text style={styles.body}>For invited Wildcare beach survey volunteers.</Text>
       {signInNotice && !error ? <Banner>{signInNotice}</Banner> : null}

@@ -3,6 +3,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 import { Text } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { BrandHeaderTitle } from '../components/Brand';
 import { Banner, KeyboardDoneBar, Screen, colors } from '../components/ui';
 import { AuthProvider } from '../lib/auth';
 import { IS_CONFIGURED } from '../lib/config';
@@ -48,7 +49,7 @@ export default function RootLayout() {
             headerStyle: { backgroundColor: colors.bg },
           }}
         >
-          <Stack.Screen name="index" options={{ title: 'Wildcare Reporter' }} />
+          <Stack.Screen name="index" options={{ title: 'Wildcare Reporter', headerTitle: () => <BrandHeaderTitle /> }} />
           <Stack.Screen name="sign-in" options={{ title: 'Sign in', headerBackVisible: false }} />
           <Stack.Screen name="beaches" options={{ title: 'Choose your beaches' }} />
           <Stack.Screen name="survey/new" options={{ title: 'New survey' }} />
