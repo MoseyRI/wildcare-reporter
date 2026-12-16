@@ -5,6 +5,7 @@ import { DynamicForm } from '../../components/DynamicForm';
 import { LocationCard, type GpsFix } from '../../components/LocationCard';
 import { PhotoSection } from '../../components/PhotoSection';
 import { SpeciesPicker } from '../../components/SpeciesPicker';
+import { SuggestSpecies } from '../../components/SuggestSpecies';
 import { Banner, Button, Card, Chip, Input, Label, Row, Screen, ToggleRow, colors, styles } from '../../components/ui';
 import { useLocalQuery } from '../../lib/hooks';
 import { birdProblems, TAG_PATTERN } from '../../lib/payload';
@@ -14,6 +15,7 @@ import {
   deleteBird,
   getBird,
   getFields,
+  getSpecies,
   getSpeciesName,
   getSurvey,
   listPhotos,
@@ -21,6 +23,7 @@ import {
   updateBird,
   updateBirdFix,
 } from '../../lib/repo';
+import type { SpeciesSuggestion } from '../../lib/suggestions';
 import type { FormData, FormValue, LocalBird } from '../../lib/types';
 
 async function loadBird(id: string) {
@@ -104,6 +107,16 @@ function BirdBody({ bird, survey, photos, fields, speciesName, settings }: Loade
       },
     ]);
 
+  const useSuggestion = async (s: SpeciesSuggestion) => {
+    const sp = await getSpecies(s.species_id);
+    if (!sp) {
+      Alert.alert('Not on this phone yet', 'This species is not in the list on your phone. Pick it from the list instead.');
+      return;
+    }
+    patch({ species_id: sp.id, ...(sp.is_group ? { species_confident: false } : {}) });
+    recordSpeciesUse(sp.id);
+  };
+
   const tagOk = !tag || TAG_PATTERN.test(tag);
 
   return (
@@ -124,6 +137,15 @@ function BirdBody({ bird, survey, photos, fields, speciesName, settings }: Loade
       <Card title="Species">
         <Text style={styles.body}>{speciesName ?? 'Not picked yet'}</Text>
         {editable ? <Button title={speciesName ? 'Change species' : 'Pick species'} kind="secondary" onPress={() => setPicking(true)} /> : null}
+        {editable ? (
+          <SuggestSpecies
+            birdId={bird.id}
+            photos={photos}
+            currentSpeciesId={bird.species_id}
+            onUse={useSuggestion}
+            onPickGroup={() => setPicking(true)}
+          />
+        ) : null}
         <Label>How sure are you?</Label>
         <Row>
           <Chip label="Sure" selected={bird.species_confident} onPress={() => editable && patch({ species_confident: true })} />

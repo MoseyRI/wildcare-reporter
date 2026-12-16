@@ -68,6 +68,11 @@ jobs:
           for f in supabase/functions/*/index.ts; do
             (cd "$(dirname "$f")" && deno check index.ts)
           done
+      - name: Unit tests (no permissions granted)
+        run: |
+          for d in supabase/functions/*/; do
+            if ls "$d"*_test.ts >/dev/null 2>&1; then (cd "$d" && deno test --no-prompt); fi
+          done
 
   mobile:
     name: Phone app (type check, lint, unit tests, audit)

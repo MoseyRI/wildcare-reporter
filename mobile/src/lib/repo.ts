@@ -52,6 +52,12 @@ export async function listSpecies(): Promise<Species[]> {
   return rows.map((r) => ({ ...(r as Species), is_group: !!r.is_group, alt_names: parseJson(r.alt_names, []) }));
 }
 
+export async function getSpecies(id: string): Promise<Species | null> {
+  const db = await getDb();
+  const r = await db.getFirstAsync<Row>('SELECT * FROM species WHERE id = ?', id);
+  return r ? { ...(r as Species), is_group: !!r.is_group, alt_names: parseJson(r.alt_names, []) } : null;
+}
+
 export async function getSpeciesName(id: string | null): Promise<string | null> {
   if (!id) return null;
   const db = await getDb();
