@@ -163,6 +163,10 @@ select tests.ok(exists(select 1 from public.species where alpha_code = 'AHGU' an
 select tests.throws($q$insert into public.species (common_name) values ('Fake bird')$q$, '42501', 'volunteer cannot add species');
 select tests.ok(jsonb_array_length(public.get_form_definition() -> 'survey') > 5, 'volunteer reads current survey form');
 select tests.ok(jsonb_array_length(public.get_form_definition() -> 'bird') > 10, 'volunteer reads current bird form');
+select tests.ok(tests.rowcount($q$update public.form_fields set help_text = 'hacked' where key = 'wrack_frequency'$q$) = 0,
+  'volunteer cannot edit help text');
+select tests.ok((select help_text from public.form_fields where protocol_version_id = 'coasst-wc-2025' and key = 'wrack_frequency') like 'Wrack is the line of seaweed%',
+  'wrack has plain-language help text');
 select tests.throws($q$insert into public.surveys (id, reporter_id, beach_id, protocol_version_id, survey_date, started_at, reported_bird_count)
   values (gen_random_uuid(), auth.uid(), '00000000-0000-4000-b000-000000000001', 'coasst-wc-2025', current_date, now(), 0)$q$,
   '42501', 'volunteer cannot insert surveys directly');
@@ -311,6 +315,10 @@ select tests.ok(tests.rowcount($q$update public.app_settings set outbreak_mode =
 -- Form versioning
 select tests.throws($q$update public.form_fields set label = 'Changed' where protocol_version_id = 'coasst-wc-2025' and key = 'weather'$q$,
   '42501', 'published form fields are read-only');
+select tests.ok(tests.rowcount($q$update public.form_fields set help_text = 'Seaweed line' where protocol_version_id = 'coasst-wc-2025' and key = 'wrack_frequency'$q$) = 1,
+  'admin can edit help text on a published field');
+select tests.throws($q$update public.form_fields set help_text = 'x', required = true where protocol_version_id = 'coasst-wc-2025' and key = 'wrack_frequency'$q$,
+  '42501', 'help text edits cannot carry other changes');
 select public.admin_clone_protocol('coasst-wc-2025', 'coasst-ec-test', 'COASST East Coast test');
 select tests.ok(tests.rowcount($q$update public.form_fields set label = 'Sky', options = options || '[{"value":"haze","label":"Haze"}]'
   where protocol_version_id = 'coasst-ec-test' and key = 'weather'$q$) = 1, 'admin edits a draft field');

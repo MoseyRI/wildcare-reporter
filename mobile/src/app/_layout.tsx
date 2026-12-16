@@ -3,7 +3,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 import { Text } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { Banner, Screen, colors } from '../components/ui';
+import { Banner, KeyboardDoneBar, Screen, colors } from '../components/ui';
 import { AuthProvider } from '../lib/auth';
 import { IS_CONFIGURED } from '../lib/config';
 import { getDb } from '../lib/db';
@@ -54,6 +54,7 @@ export default function RootLayout() {
           <Stack.Screen name="survey/[id]" options={{ title: 'Survey' }} />
           <Stack.Screen name="bird/[id]" options={{ title: 'Bird' }} />
         </Stack>
+        <KeyboardDoneBar />
       </AuthProvider>
     </SafeAreaProvider>
   );

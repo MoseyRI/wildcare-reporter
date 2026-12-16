@@ -1,7 +1,20 @@
 // Shared building blocks. Large touch targets and high contrast for one-handed
 // use on a bright, windy beach.
 import type { ReactNode } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View, type TextInputProps } from 'react-native';
+import {
+  ActivityIndicator,
+  InputAccessoryView,
+  Keyboard,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Switch,
+  Text,
+  TextInput,
+  View,
+  type TextInputProps,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 export const colors = {
@@ -23,13 +36,37 @@ export function Screen({ children, scroll = true }: { children: ReactNode; scrol
   return (
     <SafeAreaView style={styles.screen} edges={['bottom', 'left', 'right']}>
       {scroll ? (
-        <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+        <ScrollView
+          contentContainerStyle={styles.content}
+          keyboardShouldPersistTaps="handled"
+          // Keep the field being typed in, and the buttons below it, reachable above the keyboard.
+          automaticallyAdjustKeyboardInsets
+          keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}
+        >
           {children}
         </ScrollView>
       ) : (
         <View style={[styles.content, { flex: 1 }]}>{children}</View>
       )}
     </SafeAreaView>
+  );
+}
+
+// iOS number pads have no return key, so every text box gets a "Done" bar
+// above the keyboard to close it.
+const DONE_BAR_ID = 'keyboard-done-bar';
+
+/** Rendered once, in the root layout. */
+export function KeyboardDoneBar() {
+  if (Platform.OS !== 'ios') return null;
+  return (
+    <InputAccessoryView nativeID={DONE_BAR_ID}>
+      <View style={styles.doneBar}>
+        <Pressable accessibilityRole="button" onPress={() => Keyboard.dismiss()} hitSlop={12}>
+          <Text style={styles.doneText}>Done</Text>
+        </Pressable>
+      </View>
+    </InputAccessoryView>
   );
 }
 
@@ -115,7 +152,15 @@ export function Help({ children }: { children: ReactNode }) {
 }
 
 export function Input(props: TextInputProps) {
-  return <TextInput placeholderTextColor="#7b8a95" {...props} style={[styles.input, props.style]} />;
+  return (
+    <TextInput
+      placeholderTextColor="#7b8a95"
+      inputAccessoryViewID={Platform.OS === 'ios' ? DONE_BAR_ID : undefined}
+      returnKeyType={props.multiline ? 'default' : 'done'}
+      {...props}
+      style={[styles.input, props.style]}
+    />
+  );
 }
 
 export function ToggleRow({
@@ -195,4 +240,14 @@ export const styles = StyleSheet.create({
   body: { fontSize: 16, color: colors.ink },
   muted: { fontSize: 14, color: colors.muted },
   h1: { fontSize: 24, fontWeight: '800', color: colors.ink },
+  doneBar: {
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    backgroundColor: '#f1f3f5',
+    borderTopWidth: 1,
+    borderColor: colors.line,
+  },
+  doneText: { fontSize: 17, fontWeight: '700', color: colors.primary },
 });
