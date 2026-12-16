@@ -21,11 +21,11 @@ if [ "$(id -u)" -eq 0 ]; then
   AS=(runuser -u postgres --)
 fi
 PORT="${PORT:-54329}"
-cleanup() { "${AS[@]}" pg_ctl -D "$WORK/data" -m immediate stop >/dev/null 2>&1 || true; rm -rf "$WORK"; }
+cleanup() { ${AS[@]+"${AS[@]}"} pg_ctl -D "$WORK/data" -m immediate stop >/dev/null 2>&1 || true; rm -rf "$WORK"; }
 trap cleanup EXIT
 
-"${AS[@]}" "$PGBIN/initdb" -D "$WORK/data" -U postgres --auth=trust >/dev/null
-"${AS[@]}" "$PGBIN/pg_ctl" -D "$WORK/data" -o "-k $WORK -p $PORT -c listen_addresses=''" -l "$WORK/log" -w start >/dev/null
+${AS[@]+"${AS[@]}"} "$PGBIN/initdb" -D "$WORK/data" -U postgres --auth=trust >/dev/null
+${AS[@]+"${AS[@]}"} "$PGBIN/pg_ctl" -D "$WORK/data" -o "-k $WORK -p $PORT -c listen_addresses=''" -l "$WORK/log" -w start >/dev/null
 
 cd "$ROOT"  # tests read fixtures by path from the repository root
 PSQL=(psql -X -q -t -o /dev/null -v ON_ERROR_STOP=1 -h "$WORK" -p "$PORT" -U postgres -d postgres)
