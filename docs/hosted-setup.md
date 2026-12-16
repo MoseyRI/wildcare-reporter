@@ -45,8 +45,7 @@ menu.
 ## 3. Database changes
 
 Migrations in `supabase/migrations/` are applied by the "Deploy to Supabase"
-GitHub Actions workflow after a merge to `main`, once someone clicks
-**Approve** (see the README).
+GitHub Actions workflow automatically after a push to `main` (see the README).
 
 ## 4. First admin (once, after the first deploy)
 

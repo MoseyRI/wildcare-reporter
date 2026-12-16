@@ -71,11 +71,14 @@ the seed automatically.
 
 ## Deploying to the hosted project
 
-Deploys run from GitHub Actions ("Deploy to Supabase"), only after a merge to
-`main`, and wait for a manual **Approve**. Setup (once):
+Deploys run from GitHub Actions ("Deploy to Supabase") automatically when a
+push to `main` changes `supabase/migrations/` or `supabase/functions/`.
+Run the tests locally first (`./scripts/rehearse-db.sh`). Setup (once):
 
 1. In GitHub: **Settings > Environments > New environment**, name it
-   `production`, tick **Required reviewers**, and add yourself.
+   `production`. Under **Deployment branches and tags**, choose
+   **Selected branches and tags** and add `main`, so only `main` can use the
+   secrets. (No required reviewers: Mo chose automatic deploys on 16 Dec 2026.)
 2. In that environment, add three **environment secrets**:
    - `SUPABASE_ACCESS_TOKEN`: create at https://supabase.com/dashboard/account/tokens
      (name it "wildcare-reporter GitHub deploy").
@@ -85,9 +88,8 @@ Deploys run from GitHub Actions ("Deploy to Supabase"), only after a merge to
 
 ## Remaining work before the volunteer pilot
 
-- [ ] **Custom SMTP and email templates** (`docs/hosted-setup.md`, step 1.4).
-      Required: the default sender won't reach volunteers, and the default
-      sign-in email has a link instead of the 6-digit code the app asks for.
+- [x] **Custom SMTP and email templates** (`docs/hosted-setup.md`, step 1.4):
+      done 16 Dec 2026 with Resend, sending from wildcare.clinic.
 - [ ] Wildcare reviews the generated beach and species lists (`data/reference/`):
       confirm public/private for each beach, add refuges, and add or remove species.
 - [ ] COASST defines the "WF" measurement and "Motor" line, so they can be added in a new protocol version.

@@ -1,7 +1,7 @@
 # Deploys reviewed changes to the hosted Supabase project.
 #
-# Runs after a merge to main (or by hand), and waits for a person to click
-# "Approve" because the "production" environment has required reviewers.
+# Runs automatically when a push to main changes migrations or Edge Functions
+# (or by hand). Only main may use the "production" environment's secrets.
 #
 # Needs three secrets on the "production" environment (Settings > Environments):
 #   SUPABASE_ACCESS_TOKEN  personal access token from supabase.com/dashboard/account/tokens
