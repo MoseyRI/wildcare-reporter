@@ -9,12 +9,14 @@ export function BeachPicker({
   visible,
   beaches,
   position,
+  adoptedIds,
   onClose,
   onPick,
 }: {
   visible: boolean;
   beaches: Beach[];
   position: { lat: number; lng: number } | null;
+  adoptedIds?: Set<string>;
   onClose: () => void;
   onPick: (b: Beach) => void;
 }) {
@@ -24,10 +26,13 @@ export function BeachPicker({
     const withDist = position
       ? nearestBeaches(beaches, position.lat, position.lng, beaches.length)
       : beaches.map((beach) => ({ beach, distance: NaN }));
-    return needle
+    const found = needle
       ? withDist.filter(({ beach }) => `${beach.name} ${beach.town ?? ''}`.toLowerCase().includes(needle))
       : withDist;
-  }, [beaches, position, q]);
+    // Adopted beaches first, then the rest in the same order.
+    const mine = (x: { beach: Beach }) => (adoptedIds?.has(x.beach.id) ? 0 : 1);
+    return [...found].sort((a, b) => mine(a) - mine(b));
+  }, [beaches, position, q, adoptedIds]);
 
   return (
     <Modal visible={visible} animationType="slide" onRequestClose={onClose} presentationStyle="pageSheet">
@@ -59,7 +64,7 @@ export function BeachPicker({
             >
               <Text style={{ fontSize: 18, color: colors.ink }}>{beach.name}</Text>
               <Text style={styles.muted}>
-                {[beach.town, beach.ownership === 'private' ? 'Private: stay along the shoreline' : null, Number.isFinite(distance) ? formatDistance(distance) : null]
+                {[adoptedIds?.has(beach.id) ? 'Your beach' : null, beach.town, beach.ownership === 'private' ? 'Private: stay along the shoreline' : null, Number.isFinite(distance) ? formatDistance(distance) : null]
                   .filter(Boolean)
                   .join(' · ')}
               </Text>

@@ -7,6 +7,7 @@ import { SafetyNotice } from '../../components/SafetyNotice';
 import { Banner, Button, Card, Help, Input, Label, Screen, colors, styles } from '../../components/ui';
 import { formatDate, formatTime, localDate, minutesBetween } from '../../lib/dates';
 import { useLocalQuery } from '../../lib/hooks';
+import { loadMyBeaches } from '../../lib/myBeaches';
 import { surveyProblems } from '../../lib/payload';
 import { getCachedSettings } from '../../lib/refData';
 import {
@@ -62,6 +63,7 @@ export default function SurveyScreen() {
 type Loaded = NonNullable<Awaited<ReturnType<typeof loadSurvey>>>;
 
 function SurveyBody({ survey, beach, birds, photos, surveyFields, birdFields, settings, names, beaches }: Loaded & { beaches: Beach[] }) {
+  const { data: myBeaches = [] } = useLocalQuery(loadMyBeaches);
   const [form, setForm] = useState<FormData>(survey.data);
   const [date, setDate] = useState(survey.survey_date);
   const [pickBeach, setPickBeach] = useState(false);
@@ -188,6 +190,9 @@ function SurveyBody({ survey, beach, birds, photos, surveyFields, birdFields, se
           {survey.ended_at ? ` · Ended ${formatTime(survey.ended_at)}` : ''}
         </Text>
         <Text style={styles.muted}>With: {survey.participant_names.join(', ') || '–'}</Text>
+        {survey.beach_id && !myBeaches.some((m) => m.beach.id === survey.beach_id) ? (
+          <Text style={styles.muted}>Incidental survey: not one of your adopted beaches.</Text>
+        ) : null}
         {isDraft && !survey.ended_at && !survey.turnaround_at ? <Button title="Turnaround" kind="secondary" onPress={turnaround} /> : null}
         {isDraft && !survey.ended_at ? (
           <>

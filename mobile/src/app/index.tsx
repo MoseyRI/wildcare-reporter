@@ -5,6 +5,7 @@ import { Banner, Button, Card, Screen, colors, styles } from '../components/ui';
 import { useAuth } from '../lib/auth';
 import { formatDate, formatTime } from '../lib/dates';
 import { useLocalQuery } from '../lib/hooks';
+import { loadMyBeaches } from '../lib/myBeaches';
 import { getBeach, listSurveys, outboxCounts } from '../lib/repo';
 import { syncNow } from '../lib/sync';
 import type { LocalSurvey, OutboxStatus } from '../lib/types';
@@ -22,6 +23,7 @@ export default function Home() {
   const [syncing, setSyncing] = useState(false);
   const [syncMsg, setSyncMsg] = useState<string | null>(null);
   const { data: counts } = useLocalQuery(outboxCounts);
+  const { data: myBeaches = [] } = useLocalQuery(loadMyBeaches);
   const { data: surveys = [] } = useLocalQuery(async () => {
     const list = await listSurveys();
     return Promise.all(list.map(async (s) => ({ s, beach: (await getBeach(s.beach_id))?.name ?? 'Beach not picked' })));
@@ -64,6 +66,32 @@ export default function Home() {
       {refreshError ? <Banner kind="error">{refreshError}</Banner> : null}
 
       <Button title="Start a survey" onPress={() => router.push('/survey/new')} />
+
+      {myBeaches.length ? (
+        <Card title="Your beaches">
+          {myBeaches.map(({ beach, status, label, adopters }) => (
+            <Pressable
+              key={beach.id}
+              accessibilityRole="button"
+              accessibilityHint="Starts a survey of this beach"
+              onPress={() => router.push({ pathname: '/survey/new', params: { beachId: beach.id } })}
+              style={({ pressed }) => [{ paddingVertical: 10, borderTopWidth: 1, borderColor: colors.line }, pressed && { opacity: 0.6 }]}
+            >
+              <Text style={styles.body}>{beach.name}</Text>
+              <Text
+                style={{
+                  color: status.state === 'overdue' ? colors.danger : status.state === 'ok' ? colors.muted : colors.warnInk,
+                  fontWeight: status.state === 'ok' ? '400' : '700',
+                }}
+              >
+                {label}
+                {status.lastWalked ? ` · last walked ${formatDate(status.lastWalked)}` : ''}
+              </Text>
+              {adopters > 1 ? <Text style={styles.muted}>Shared with {adopters - 1} other volunteer{adopters === 2 ? '' : 's'}</Text> : null}
+            </Pressable>
+          ))}
+        </Card>
+      ) : null}
 
       <Card title="Upload">
         <Text style={styles.body}>

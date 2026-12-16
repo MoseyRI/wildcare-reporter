@@ -1,6 +1,7 @@
 // Downloads the lists the app needs offline: beaches, species, form fields,
 // app settings and the volunteer's own profile. Runs at sign-in and whenever
 // the app comes online.
+import { parseAdoptions, type AdoptedBeach } from './coverage';
 import { getDb, getKv, setKv } from './db';
 import { notifyLocalChange } from './events';
 import { supabase } from './supabase';
@@ -92,6 +93,10 @@ export async function refreshReferenceData(userId: string): Promise<void> {
       current_protocol_version_id: settings.data?.current_protocol_version_id ?? null,
     } satisfies CachedSettings),
   );
+  // Adopted beaches and due dates. Not fatal: an older server, or a hiccup,
+  // keeps the last cached list rather than blocking sign-in.
+  const adoptions = await supabase.rpc('my_beach_status');
+  if (!adoptions.error) await setKv('adoptions', JSON.stringify(parseAdoptions(adoptions.data)));
   await setKv('reference_refreshed_at', new Date().toISOString());
   notifyLocalChange();
 }
@@ -104,4 +109,13 @@ export async function getCachedProfile(): Promise<CachedProfile | null> {
 export async function getCachedSettings(): Promise<CachedSettings> {
   const v = await getKv('settings');
   return v ? (JSON.parse(v) as CachedSettings) : { outbreak_mode: false, current_protocol_version_id: null };
+}
+
+export async function getCachedAdoptions(): Promise<AdoptedBeach[]> {
+  const v = await getKv('adoptions');
+  try {
+    return v ? parseAdoptions(JSON.parse(v)) : [];
+  } catch {
+    return [];
+  }
 }
